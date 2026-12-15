@@ -1,0 +1,446 @@
+{
+  "checked_at": "2026-12-15T12:18:13+08:00",
+  "status": "passed",
+  "source_project": "2026_10_Muon知识QA优化大作业",
+  "tuning_runs": 9,
+  "formal_training_runs": 9,
+  "tuning_selection": "minimum validation answer NLL; seed 0; two epochs; test unused",
+  "selected_learning_rates": {
+    "adamw": 0.0001,
+    "muon": 0.005,
+    "sgd": 0.1
+  },
+  "baseline_validation": {
+    "count": 500,
+    "accuracy": 0.258,
+    "answer_nll": 1.6570176568031312
+  },
+  "baseline_identical_across_18_runs": true,
+  "tuning": [
+    {
+      "method": "adamw",
+      "run": "tune_adamw_0",
+      "lr": 1e-05,
+      "seed": 0,
+      "steps": 156,
+      "epoch1_validation_nll": 1.3864981877803801,
+      "epoch1_validation_accuracy": 0.27,
+      "epoch2_validation_nll": 1.3876270713806151,
+      "epoch2_validation_accuracy": 0.254,
+      "best_epoch": 1,
+      "best_validation_nll": 1.3864981877803801,
+      "accuracy_at_best_nll": 0.27,
+      "test_used": false,
+      "selected": false
+    },
+    {
+      "method": "adamw",
+      "run": "tune_adamw_1",
+      "lr": 3e-05,
+      "seed": 0,
+      "steps": 156,
+      "epoch1_validation_nll": 1.393177594780922,
+      "epoch1_validation_accuracy": 0.252,
+      "epoch2_validation_nll": 1.3792952271699905,
+      "epoch2_validation_accuracy": 0.286,
+      "best_epoch": 2,
+      "best_validation_nll": 1.3792952271699905,
+      "accuracy_at_best_nll": 0.286,
+      "test_used": false,
+      "selected": false
+    },
+    {
+      "method": "adamw",
+      "run": "tune_adamw_2",
+      "lr": 0.0001,
+      "seed": 0,
+      "steps": 156,
+      "epoch1_validation_nll": 1.3601785245537759,
+      "epoch1_validation_accuracy": 0.328,
+      "epoch2_validation_nll": 1.2496348824873567,
+      "epoch2_validation_accuracy": 0.446,
+      "best_epoch": 2,
+      "best_validation_nll": 1.2496348824873567,
+      "accuracy_at_best_nll": 0.446,
+      "test_used": false,
+      "selected": true
+    },
+    {
+      "method": "muon",
+      "run": "tune_muon_0",
+      "lr": 0.0002,
+      "seed": 0,
+      "steps": 156,
+      "epoch1_validation_nll": 1.386325893521309,
+      "epoch1_validation_accuracy": 0.272,
+      "epoch2_validation_nll": 1.388097846508026,
+      "epoch2_validation_accuracy": 0.284,
+      "best_epoch": 1,
+      "best_validation_nll": 1.386325893521309,
+      "accuracy_at_best_nll": 0.272,
+      "test_used": false,
+      "selected": false
+    },
+    {
+      "method": "muon",
+      "run": "tune_muon_1",
+      "lr": 0.001,
+      "seed": 0,
+      "steps": 156,
+      "epoch1_validation_nll": 1.3571049932837487,
+      "epoch1_validation_accuracy": 0.382,
+      "epoch2_validation_nll": 1.340231429874897,
+      "epoch2_validation_accuracy": 0.414,
+      "best_epoch": 2,
+      "best_validation_nll": 1.340231429874897,
+      "accuracy_at_best_nll": 0.414,
+      "test_used": false,
+      "selected": false
+    },
+    {
+      "method": "muon",
+      "run": "tune_muon_2",
+      "lr": 0.005,
+      "seed": 0,
+      "steps": 156,
+      "epoch1_validation_nll": 1.2342979697849368,
+      "epoch1_validation_accuracy": 0.486,
+      "epoch2_validation_nll": 1.1565584830082953,
+      "epoch2_validation_accuracy": 0.53,
+      "best_epoch": 2,
+      "best_validation_nll": 1.1565584830082953,
+      "accuracy_at_best_nll": 0.53,
+      "test_used": false,
+      "selected": true
+    },
+    {
+      "method": "sgd",
+      "run": "tune_sgd_0",
+      "lr": 0.01,
+      "seed": 0,
+      "steps": 156,
+      "epoch1_validation_nll": 1.3911984357833862,
+      "epoch1_validation_accuracy": 0.266,
+      "epoch2_validation_nll": 1.388037632703781,
+      "epoch2_validation_accuracy": 0.252,
+      "best_epoch": 2,
+      "best_validation_nll": 1.388037632703781,
+      "accuracy_at_best_nll": 0.252,
+      "test_used": false,
+      "selected": false
+    },
+    {
+      "method": "sgd",
+      "run": "tune_sgd_1",
+      "lr": 0.1,
+      "seed": 0,
+      "steps": 156,
+      "epoch1_validation_nll": 1.3807786047458648,
+      "epoch1_validation_accuracy": 0.268,
+      "epoch2_validation_nll": 1.379997790813446,
+      "epoch2_validation_accuracy": 0.268,
+      "best_epoch": 2,
+      "best_validation_nll": 1.379997790813446,
+      "accuracy_at_best_nll": 0.268,
+      "test_used": false,
+      "selected": true
+    },
+    {
+      "method": "sgd",
+      "run": "tune_sgd_2",
+      "lr": 1.0,
+      "seed": 0,
+      "steps": 156,
+      "epoch1_validation_nll": 1.4225678713321686,
+      "epoch1_validation_accuracy": 0.236,
+      "epoch2_validation_nll": 1.3877088737487793,
+      "epoch2_validation_accuracy": 0.25,
+      "best_epoch": 2,
+      "best_validation_nll": 1.3877088737487793,
+      "accuracy_at_best_nll": 0.25,
+      "test_used": false,
+      "selected": false
+    }
+  ],
+  "formal_runs": [
+    {
+      "method": "adamw",
+      "run": "final_adamw_seed17",
+      "seed": 17,
+      "lr": 0.0001,
+      "train_nll_by_epoch": [
+        1.4295263728790102,
+        1.16176460388928,
+        0.7165497750492809,
+        0.3009511649795556,
+        0.10393411018242725
+      ],
+      "validation_nll_by_epoch": [
+        1.404503161430359,
+        1.2159956760313362,
+        1.1021997882593424,
+        1.6015976197882118,
+        2.075470071563832
+      ],
+      "best_epoch": 3,
+      "best_validation_nll": 1.1021997882593424,
+      "last_validation_nll": 2.075470071563832,
+      "validation_rebound_last_minus_best": 0.9732702833044895,
+      "clipped_fraction": 1.0
+    },
+    {
+      "method": "adamw",
+      "run": "final_adamw_seed29",
+      "seed": 29,
+      "lr": 0.0001,
+      "train_nll_by_epoch": [
+        1.4188440490633532,
+        1.140026409158869,
+        0.6272094703816491,
+        0.21234451958365308,
+        0.06223510711895993
+      ],
+      "validation_nll_by_epoch": [
+        1.349115045785904,
+        1.1354540281444787,
+        1.1647113072373905,
+        1.6187112183652062,
+        2.139698623017455
+      ],
+      "best_epoch": 2,
+      "best_validation_nll": 1.1354540281444787,
+      "last_validation_nll": 2.139698623017455,
+      "validation_rebound_last_minus_best": 1.0042445948729763,
+      "clipped_fraction": 0.9897435897435898
+    },
+    {
+      "method": "adamw",
+      "run": "final_adamw_seed43",
+      "seed": 43,
+      "lr": 0.0001,
+      "train_nll_by_epoch": [
+        1.4219324068429913,
+        1.1236117968427057,
+        0.622288236819228,
+        0.20157128589926948,
+        0.051601908394759304
+      ],
+      "validation_nll_by_epoch": [
+        1.4189157071113587,
+        1.1553928637057542,
+        1.2219174529775045,
+        1.7996474399981743,
+        2.405860266610089
+      ],
+      "best_epoch": 2,
+      "best_validation_nll": 1.1553928637057542,
+      "last_validation_nll": 2.405860266610089,
+      "validation_rebound_last_minus_best": 1.2504674029043346,
+      "clipped_fraction": 0.9769230769230769
+    },
+    {
+      "method": "muon",
+      "run": "final_muon_seed17",
+      "seed": 17,
+      "lr": 0.005,
+      "train_nll_by_epoch": [
+        1.3339623670763838,
+        0.795505619718997,
+        0.15327991734663626,
+        0.0298774867996879,
+        0.0023872944662389514
+      ],
+      "validation_nll_by_epoch": [
+        1.1707750168889761,
+        1.0867506325659342,
+        1.7629536016271194,
+        3.07851390638554,
+        3.090118654354841
+      ],
+      "best_epoch": 2,
+      "best_validation_nll": 1.0867506325659342,
+      "last_validation_nll": 3.090118654354841,
+      "validation_rebound_last_minus_best": 2.0033680217889067,
+      "clipped_fraction": 0.7025641025641025
+    },
+    {
+      "method": "muon",
+      "run": "final_muon_seed29",
+      "seed": 29,
+      "lr": 0.005,
+      "train_nll_by_epoch": [
+        1.3220456528346043,
+        0.7491635494739927,
+        0.1608010852851647,
+        0.02778926955595775,
+        0.0005033153060583697
+      ],
+      "validation_nll_by_epoch": [
+        1.1444417552947999,
+        1.1464060274618677,
+        1.647135974747598,
+        2.641570827476116,
+        2.8036470295914606
+      ],
+      "best_epoch": 1,
+      "best_validation_nll": 1.1444417552947999,
+      "last_validation_nll": 2.8036470295914606,
+      "validation_rebound_last_minus_best": 1.6592052742966608,
+      "clipped_fraction": 0.6871794871794872
+    },
+    {
+      "method": "muon",
+      "run": "final_muon_seed43",
+      "seed": 43,
+      "lr": 0.005,
+      "train_nll_by_epoch": [
+        1.3298750819399012,
+        0.7619265869631086,
+        0.15092698900099455,
+        0.02265307926404055,
+        0.003258620960563259
+      ],
+      "validation_nll_by_epoch": [
+        1.2112507012560965,
+        1.1244913505297154,
+        2.03759671308496,
+        3.0724718371151227,
+        3.135135546775832
+      ],
+      "best_epoch": 2,
+      "best_validation_nll": 1.1244913505297154,
+      "last_validation_nll": 3.135135546775832,
+      "validation_rebound_last_minus_best": 2.010644196246117,
+      "clipped_fraction": 0.6846153846153846
+    },
+    {
+      "method": "sgd",
+      "run": "final_sgd_seed17",
+      "seed": 17,
+      "lr": 0.1,
+      "train_nll_by_epoch": [
+        1.4305651040140157,
+        1.3949319863342844,
+        1.3559018973721801,
+        1.2934284643148892,
+        1.240745193045981
+      ],
+      "validation_nll_by_epoch": [
+        1.3942150858640672,
+        1.410035166978836,
+        1.3892288117408753,
+        1.3674253812432289,
+        1.3661366493701934
+      ],
+      "best_epoch": 5,
+      "best_validation_nll": 1.3661366493701934,
+      "last_validation_nll": 1.3661366493701934,
+      "validation_rebound_last_minus_best": 0.0,
+      "clipped_fraction": 1.0
+    },
+    {
+      "method": "sgd",
+      "run": "final_sgd_seed29",
+      "seed": 29,
+      "lr": 0.1,
+      "train_nll_by_epoch": [
+        1.4411184809814905,
+        1.3850550998001538,
+        1.3601097367712933,
+        1.285741960966878,
+        1.2269257913169442
+      ],
+      "validation_nll_by_epoch": [
+        1.3891239290237427,
+        1.3838538393974305,
+        1.3858224540948867,
+        1.3515621139407157,
+        1.358107047200203
+      ],
+      "best_epoch": 4,
+      "best_validation_nll": 1.3515621139407157,
+      "last_validation_nll": 1.358107047200203,
+      "validation_rebound_last_minus_best": 0.006544933259487351,
+      "clipped_fraction": 1.0
+    },
+    {
+      "method": "sgd",
+      "run": "final_sgd_seed43",
+      "seed": 43,
+      "lr": 0.1,
+      "train_nll_by_epoch": [
+        1.4332783971232093,
+        1.396131342949918,
+        1.3587830918379817,
+        1.2957737414688262,
+        1.2401395016657035
+      ],
+      "validation_nll_by_epoch": [
+        1.3879054303169251,
+        1.4229282188415526,
+        1.3498141006231308,
+        1.3581721793413162,
+        1.3515975042283535
+      ],
+      "best_epoch": 3,
+      "best_validation_nll": 1.3498141006231308,
+      "last_validation_nll": 1.3515975042283535,
+      "validation_rebound_last_minus_best": 0.0017834036052226665,
+      "clipped_fraction": 1.0
+    }
+  ],
+  "aggregates": {
+    "adamw": {
+      "runs": 3,
+      "selected_lr": 0.0001,
+      "best_epochs": [
+        3,
+        2,
+        2
+      ],
+      "mean_train_nll_epoch1": 1.4234342762617849,
+      "mean_train_nll_epoch5": 0.07259037523204882,
+      "mean_best_validation_nll": 1.131015560036525,
+      "mean_last_validation_nll": 2.2070096537304584,
+      "mean_validation_rebound_last_minus_best": 1.0759940936939334,
+      "mean_clipped_fraction": 0.9888888888888889
+    },
+    "muon": {
+      "runs": 3,
+      "selected_lr": 0.005,
+      "best_epochs": [
+        2,
+        1,
+        2
+      ],
+      "mean_train_nll_epoch1": 1.3286277006169631,
+      "mean_train_nll_epoch5": 0.0020497435776201936,
+      "mean_best_validation_nll": 1.1185612461301497,
+      "mean_last_validation_nll": 3.0096337435740446,
+      "mean_validation_rebound_last_minus_best": 1.8910724974438948,
+      "mean_clipped_fraction": 0.6914529914529914
+    },
+    "sgd": {
+      "runs": 3,
+      "selected_lr": 0.1,
+      "best_epochs": [
+        5,
+        4,
+        3
+      ],
+      "mean_train_nll_epoch1": 1.4349873273729052,
+      "mean_train_nll_epoch5": 1.2359368286762096,
+      "mean_best_validation_nll": 1.3558376213113466,
+      "mean_last_validation_nll": 1.3586137335995834,
+      "mean_validation_rebound_last_minus_best": 0.0027761122882366727,
+      "mean_clipped_fraction": 1.0
+    }
+  },
+  "notes": [
+    "Online training NLL is weighted by the number of examples in each processed batch.",
+    "Validation NLL is evaluated on the full 500-question validation split after each epoch.",
+    "Last-minus-best validation NLL is a descriptive rebound measure, not a confidence interval.",
+    "Clipping counts use grad_norm_before_clip > 1.0; clipping frequency does not identify causality.",
+    "No test prediction is read or used by this script."
+  ]
+}

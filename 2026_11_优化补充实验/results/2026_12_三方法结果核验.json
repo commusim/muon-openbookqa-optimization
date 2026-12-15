@@ -1,0 +1,51 @@
+{
+  "checked_at": "2026-12-15T12:18:12+08:00",
+  "status": "passed",
+  "training_runs": 9,
+  "test_evaluation_files": 18,
+  "predictions_verified": 9000,
+  "unique_test_questions": 500,
+  "all_predictions_complete_and_unique": true,
+  "all_metrics_recomputed": true,
+  "all_best_checkpoints_selected_by_validation": true,
+  "shared_model_and_data": true,
+  "test_used_for_selection": false,
+  "methods": {
+    "adamw": {
+      "best_acc": 0.492,
+      "best_nll": 1.190885334834146,
+      "last_acc": 0.5073333333333333,
+      "last_nll": 2.4461129393011225
+    },
+    "muon": {
+      "best_acc": 0.5173333333333333,
+      "best_nll": 1.1513003727804558,
+      "last_acc": 0.5293333333333333,
+      "last_nll": 3.0575097162937968
+    },
+    "sgd": {
+      "best_acc": 0.35333333333333333,
+      "best_nll": 1.3499721639255682,
+      "last_acc": 0.366,
+      "last_nll": 1.3492610613703728
+    }
+  },
+  "paired_best_accuracy_differences": {
+    "muon_minus_adamw": {
+      "17": 0.03600000000000003,
+      "29": -0.006000000000000005,
+      "43": 0.04600000000000004
+    },
+    "sgd_minus_adamw": {
+      "17": -0.14,
+      "29": -0.122,
+      "43": -0.15399999999999997
+    },
+    "muon_minus_sgd": {
+      "17": 0.17600000000000005,
+      "29": 0.11599999999999999,
+      "43": 0.2
+    }
+  },
+  "note": "Screen-level evidence. Three seeds only; sample SD and paired ranges are not confidence intervals. Training timings are not used for a speed ranking because supplementary runs shared the GPU with other workloads."
+}

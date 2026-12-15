@@ -1,0 +1,58 @@
+[
+  {
+    "optimizer": "adamw",
+    "metric": "test_accuracy_best",
+    "n": 3,
+    "mean": 0.492,
+    "sample_std": 0.01200000000000001
+  },
+  {
+    "optimizer": "adamw",
+    "metric": "test_accuracy_last",
+    "n": 3,
+    "mean": 0.5073333333333333,
+    "sample_std": 0.011372481406154664
+  },
+  {
+    "optimizer": "adamw",
+    "metric": "test_nll_best",
+    "n": 3,
+    "mean": 1.190885334834146,
+    "sample_std": 0.03358500207253784
+  },
+  {
+    "optimizer": "adamw",
+    "metric": "test_nll_last",
+    "n": 3,
+    "mean": 2.4461129393011225,
+    "sample_std": 0.22681831616092665
+  },
+  {
+    "optimizer": "muon",
+    "metric": "test_accuracy_best",
+    "n": 3,
+    "mean": 0.5173333333333333,
+    "sample_std": 0.01677299416721218
+  },
+  {
+    "optimizer": "muon",
+    "metric": "test_accuracy_last",
+    "n": 3,
+    "mean": 0.5293333333333333,
+    "sample_std": 0.011015141094572214
+  },
+  {
+    "optimizer": "muon",
+    "metric": "test_nll_best",
+    "n": 3,
+    "mean": 1.1513003727804558,
+    "sample_std": 0.023024276222926923
+  },
+  {
+    "optimizer": "muon",
+    "metric": "test_nll_last",
+    "n": 3,
+    "mean": 3.0575097162937968,
+    "sample_std": 0.1690559668673538
+  }
+]

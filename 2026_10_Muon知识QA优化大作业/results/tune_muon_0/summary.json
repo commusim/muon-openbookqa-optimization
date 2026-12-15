@@ -1,0 +1,29 @@
+{
+  "status": "complete",
+  "optimizer": "muon",
+  "phase": "tune",
+  "seed": 0,
+  "lr": 0.0002,
+  "steps": 156,
+  "baseline_validation": {
+    "count": 500,
+    "accuracy": 0.258,
+    "answer_nll": 1.6570176568031312
+  },
+  "best_validation": {
+    "count": 500,
+    "accuracy": 0.272,
+    "answer_nll": 1.386325893521309,
+    "step": 78,
+    "epoch": 1
+  },
+  "last_validation": {
+    "count": 500,
+    "accuracy": 0.284,
+    "answer_nll": 1.388097846508026
+  },
+  "train_seconds": 1276.9224666000005,
+  "end_to_end_seconds": 1367.7788822,
+  "peak_memory_bytes": 2475751936,
+  "test_evaluated": false
+}

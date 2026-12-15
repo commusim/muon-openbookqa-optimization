@@ -1,0 +1,40 @@
+{
+  "recorded_at": "2026-11-01T20:43:39+08:00",
+  "candidate_token_ids": {
+    "A": [
+      330
+    ],
+    "B": [
+      389
+    ],
+    "C": [
+      340
+    ],
+    "D": [
+      422
+    ]
+  },
+  "max_length": 256,
+  "splits": {
+    "train": {
+      "count": 4957,
+      "max_tokens": 110,
+      "overlength_count": 0,
+      "overlength_ids": []
+    },
+    "validation": {
+      "count": 500,
+      "max_tokens": 101,
+      "overlength_count": 0,
+      "overlength_ids": []
+    },
+    "test": {
+      "count": 500,
+      "max_tokens": 108,
+      "overlength_count": 0,
+      "overlength_ids": []
+    }
+  },
+  "model_weights_loaded": false,
+  "training_run": false
+}

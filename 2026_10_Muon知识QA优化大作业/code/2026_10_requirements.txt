@@ -1,0 +1,7 @@
+# Prefer a fresh Python 3.10 environment. These are compatible ranges, not a lockfile.
+numpy>=1.23,<2
+torch>=2.1,<3
+transformers>=4.41,<5
+huggingface_hub>=0.23,<1
+safetensors>=0.4,<1
+matplotlib>=3.7,<4

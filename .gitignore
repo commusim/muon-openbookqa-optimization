@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Model weights and checkpoints
+**/models/SmolLM2-135M/
+**/checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+
+# Downloads and archives
+*.zip
+*.7z
+*.rar
+
+# Runtime noise
+*.log
+.DS_Store
+Thumbs.db
+
+# LaTeX intermediates (PDF and figures are tracked)
+report/*.aux
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.toc
+report/*.xdv
+report/*.synctex.gz

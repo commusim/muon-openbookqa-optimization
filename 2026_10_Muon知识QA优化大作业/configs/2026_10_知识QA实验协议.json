@@ -1,0 +1,129 @@
+{
+  "version": "0.4",
+  "recorded_date": "2026-11-01",
+  "status": "full_workflow_started_see_results_2026_11_live_status",
+  "training_authorized": true,
+  "experiments_run": "diagnostics passed; complete tuning/final/test workflow launched; see live status",
+  "topic": {
+    "optimizer": "Muon",
+    "user_accepted": true,
+    "task": "small_knowledge_qa",
+    "dataset_and_model_selection": "proposed"
+  },
+  "model": {
+    "id": "HuggingFaceTB/SmolLM2-135M",
+    "revision": "ModelScope per-file revisions in models/2026_10_模型版本.json",
+    "downloaded": true,
+    "full_parameter_finetuning": true,
+    "precision": "bf16 autocast; parameters loaded in fp32",
+    "source": "ModelScope mirror; upstream HF revision not cross-verified"
+  },
+  "data": {
+    "id": "allenai/openbookqa",
+    "config": "main",
+    "revision": null,
+    "downloaded": true,
+    "expected_counts": {
+      "train": 4957,
+      "validation": 500,
+      "test": 500
+    },
+    "input_fields": [
+      "question",
+      "choices"
+    ],
+    "excluded_fields": [
+      "fact1",
+      "facts",
+      "explanation",
+      "answerKey_in_prompt"
+    ],
+    "closed_book": true,
+    "source": "official_AllenAI_release_zip",
+    "actual_counts": {
+      "train": 4957,
+      "validation": 500,
+      "test": 500
+    }
+  },
+  "objective": {
+    "answer_only_causal_lm_nll": true,
+    "prompt_and_pad_ignore_index": -100,
+    "label_suffix_prefix": " ",
+    "label_tokenization": "explicit_prefix_suffix_concatenation_must_be_audited",
+    "train_evaluation_alignment_required": true,
+    "label_length_audited": false
+  },
+  "training": {
+    "max_sequence_tokens": 256,
+    "effective_batch_size": 64,
+    "micro_batch_size": null,
+    "gradient_accumulation_steps": null,
+    "tuning_epochs": 2,
+    "final_epochs": 5,
+    "tuning_seed": 0,
+    "final_seeds": [
+      17,
+      29,
+      43
+    ],
+    "scheduler": "cosine",
+    "warmup_ratio": 0.05,
+    "max_grad_norm": 1.0
+  },
+  "optimizers": {
+    "common_aux_adamw_lr": 3e-05,
+    "adamw_hidden_lr_candidates": [
+      1e-05,
+      3e-05,
+      0.0001
+    ],
+    "muon_hidden_lr_candidates": [
+      0.0002,
+      0.001,
+      0.005
+    ],
+    "adamw_betas": [
+      0.9,
+      0.95
+    ],
+    "adamw_eps": 1e-08,
+    "muon_momentum": 0.95,
+    "muon_nesterov": true,
+    "muon_ns_steps": 5,
+    "matrix_weight_decay": 0.01,
+    "vector_weight_decay": 0.0,
+    "upstream_commit": "f98f1cacc0263b04290753e32be8d498c1efc806",
+    "implementation_and_groups_audited": false
+  },
+  "selection": {
+    "hyperparameter_metric": "validation_answer_nll",
+    "checkpoint_metric": "validation_answer_nll",
+    "test_for_tuning": false,
+    "report_both_final_and_validation_selected": true,
+    "tie_breaking": "lower_validation_nll_then_earlier_epoch_then_lower_lr"
+  },
+  "outputs": {
+    "metrics": [
+      "accuracy",
+      "answer_token_nll",
+      "train_wall_time",
+      "end_to_end_wall_time",
+      "peak_memory"
+    ],
+    "actual_results": null
+  },
+  "blocking_before_training": [],
+  "code": {
+    "entry": "code/2026_10_实验.py",
+    "selfcheck": "code/2026_10_自检.py",
+    "synthetic_tests_passed": 12,
+    "official_model_integration_tested": true,
+    "formal_experiment_run": false,
+    "execution_control": "explicit CLI commands; this JSON records design only",
+    "formal_experiment_started": true,
+    "formal_experiment_completed": false,
+    "live_status_file": "results/2026_11_完整实验状态.json",
+    "step_diagnostic": "code/2026_11_逐步诊断.py"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-11-01",
+  "python": "3.9.24",
+  "python_executable": "C:\\Users\\commusim\\Anaconda3\\envs\\pytorch\\python.exe",
+  "torch": "2.1.2+cu118",
+  "transformers": "4.41.0",
+  "cuda_runtime": "11.8",
+  "cuda_available": true,
+  "gpu_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "total_memory_bytes": 6441926656,
+  "bf16_supported": true,
+  "nvidia_smi": "name, memory.total [MiB], memory.free [MiB], driver_version\nNVIDIA GeForce RTX 3060 Laptop GPU, 6144 MiB, 4154 MiB, 511.81\n"
+}

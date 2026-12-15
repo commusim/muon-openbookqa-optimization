@@ -1,0 +1,51 @@
+{
+  "created_date": "2026-11-27",
+  "source_project": "../2026_10_Muon知识QA优化大作业",
+  "source_runner": "code/2026_10_实验.py",
+  "model": "models/SmolLM2-135M",
+  "new_method": "SGDW on hidden matrices (zero momentum, decoupled weight decay 0.01) + identical auxiliary AdamW",
+  "label": "SGD-W + auxiliary AdamW",
+  "comparators": [
+    "existing AdamW",
+    "existing Muon + auxiliary AdamW"
+  ],
+  "shared": {
+    "train_count": 4957,
+    "validation_count": 500,
+    "test_count": 500,
+    "batch_size": 64,
+    "micro_batch": 2,
+    "eval_batch_size": 4,
+    "max_length": 256,
+    "precision": "bf16",
+    "aux_lr": 3e-05,
+    "clip_norm": 1,
+    "schedule": "original 5% warmup + cosine",
+    "hidden_decay": 0.01
+  },
+  "tuning": {
+    "lrs": [
+      0.01,
+      0.1,
+      1
+    ],
+    "seed": 0,
+    "epochs": 2,
+    "selection": "minimum validation answer NLL, then epoch, then lr"
+  },
+  "formal": {
+    "seeds": [
+      17,
+      29,
+      43
+    ],
+    "epochs": 5,
+    "checkpoints": [
+      "best validation NLL",
+      "last"
+    ]
+  },
+  "test_policy": "Lock SGD learning rate using validation before test; prior AdamW/Muon test results are already known; supplementary analysis is retrospective, not a new blind three-method benchmark.",
+  "scope": "Only add missing SGD-W QA comparison and controlled raw-SGD bound experiment. No momentum or NS ablation sweep.",
+  "gpu_policy": "Do not stop other GPU processes; wait for sufficient available memory and low utilization before starting each training process."
+}

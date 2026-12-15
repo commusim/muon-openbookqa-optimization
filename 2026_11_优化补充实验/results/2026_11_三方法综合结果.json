@@ -1,0 +1,215 @@
+{
+  "updated_at": "2026-12-02T03:30:08+08:00",
+  "complete": true,
+  "methods": {
+    "adamw": {
+      "n": 3,
+      "metrics": {
+        "best_accuracy": {
+          "mean": 0.492,
+          "sample_sd": 0.01200000000000001
+        },
+        "last_accuracy": {
+          "mean": 0.5073333333333333,
+          "sample_sd": 0.011372481406154664
+        },
+        "best_nll": {
+          "mean": 1.190885334834146,
+          "sample_sd": 0.03358500207253784
+        },
+        "last_nll": {
+          "mean": 2.4461129393011225,
+          "sample_sd": 0.22681831616092665
+        },
+        "train_seconds": {
+          "mean": 2034.360566900002,
+          "sample_sd": 4.442522786629758
+        },
+        "peak_allocated_gib": {
+          "mean": 2.686196486155192,
+          "sample_sd": 0.0003150610487050085
+        }
+      }
+    },
+    "muon": {
+      "n": 3,
+      "metrics": {
+        "best_accuracy": {
+          "mean": 0.5173333333333333,
+          "sample_sd": 0.01677299416721218
+        },
+        "last_accuracy": {
+          "mean": 0.5293333333333333,
+          "sample_sd": 0.011015141094572214
+        },
+        "best_nll": {
+          "mean": 1.1513003727804558,
+          "sample_sd": 0.023024276222926923
+        },
+        "last_nll": {
+          "mean": 3.0575097162937968,
+          "sample_sd": 0.16905596686735422
+        },
+        "train_seconds": {
+          "mean": 2106.7400144333337,
+          "sample_sd": 8.459436731314172
+        },
+        "peak_allocated_gib": {
+          "mean": 2.3075547218322754,
+          "sample_sd": 0.0002946961657078242
+        }
+      }
+    },
+    "sgd": {
+      "n": 3,
+      "metrics": {
+        "best_accuracy": {
+          "mean": 0.35333333333333333,
+          "sample_sd": 0.0280237994093116
+        },
+        "last_accuracy": {
+          "mean": 0.366,
+          "sample_sd": 0.019287301521985926
+        },
+        "best_nll": {
+          "mean": 1.3499721639255682,
+          "sample_sd": 0.009676694917265317
+        },
+        "last_nll": {
+          "mean": 1.3492610613703728,
+          "sample_sd": 0.004990950938129144
+        },
+        "train_seconds": {
+          "mean": 3605.166475666667,
+          "sample_sd": 400.4457847893932
+        },
+        "peak_allocated_gib": {
+          "mean": 1.8913610776265461,
+          "sample_sd": 0.0022091192591618177
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "method": "adamw",
+      "seed": 17,
+      "lr": 0.0001,
+      "best_epoch": 3,
+      "train_seconds": 2038.6952580999994,
+      "peak_allocated_gib": 2.686415195465088,
+      "best_accuracy": 0.492,
+      "best_nll": 1.2050640969639643,
+      "last_accuracy": 0.504,
+      "last_nll": 2.266713401734221
+    },
+    {
+      "method": "adamw",
+      "seed": 29,
+      "lr": 0.0001,
+      "best_epoch": 2,
+      "train_seconds": 2029.817542900004,
+      "peak_allocated_gib": 2.685835361480713,
+      "best_accuracy": 0.504,
+      "best_nll": 1.15253616502136,
+      "last_accuracy": 0.52,
+      "last_nll": 2.3705601650280004
+    },
+    {
+      "method": "adamw",
+      "seed": 43,
+      "lr": 0.0001,
+      "best_epoch": 2,
+      "train_seconds": 2034.5688997000022,
+      "peak_allocated_gib": 2.6863389015197754,
+      "best_accuracy": 0.48,
+      "best_nll": 1.2150557425171138,
+      "last_accuracy": 0.498,
+      "last_nll": 2.7010652511411464
+    },
+    {
+      "method": "muon",
+      "seed": 17,
+      "lr": 0.005,
+      "best_epoch": 2,
+      "train_seconds": 2115.9374353000003,
+      "peak_allocated_gib": 2.3074936866760254,
+      "best_accuracy": 0.528,
+      "best_nll": 1.1342673886674457,
+      "last_accuracy": 0.524,
+      "last_nll": 3.1946316618357002
+    },
+    {
+      "method": "muon",
+      "seed": 29,
+      "lr": 0.005,
+      "best_epoch": 1,
+      "train_seconds": 2099.2921538,
+      "peak_allocated_gib": 2.307875156402588,
+      "best_accuracy": 0.498,
+      "best_nll": 1.177495252341032,
+      "last_accuracy": 0.522,
+      "last_nll": 2.868623771170642
+    },
+    {
+      "method": "muon",
+      "seed": 43,
+      "lr": 0.005,
+      "best_epoch": 2,
+      "train_seconds": 2104.990454200001,
+      "peak_allocated_gib": 2.307295322418213,
+      "best_accuracy": 0.526,
+      "best_nll": 1.14213847733289,
+      "last_accuracy": 0.542,
+      "last_nll": 3.1092737158750476
+    },
+    {
+      "method": "sgd",
+      "seed": 17,
+      "lr": 0.1,
+      "best_epoch": 5,
+      "train_seconds": 3624.1635813999965,
+      "peak_allocated_gib": 1.8938584327697754,
+      "best_accuracy": 0.352,
+      "best_nll": 1.3537653033137322,
+      "last_accuracy": 0.352,
+      "last_nll": 1.3537653033137322
+    },
+    {
+      "method": "sgd",
+      "seed": 29,
+      "lr": 0.1,
+      "best_epoch": 4,
+      "train_seconds": 3195.5602384999997,
+      "peak_allocated_gib": 1.889662265777588,
+      "best_accuracy": 0.382,
+      "best_nll": 1.3389735343158244,
+      "last_accuracy": 0.388,
+      "last_nll": 1.3438955106735229
+    },
+    {
+      "method": "sgd",
+      "seed": 43,
+      "lr": 0.1,
+      "best_epoch": 3,
+      "train_seconds": 3995.775607100005,
+      "peak_allocated_gib": 1.8905625343322754,
+      "best_accuracy": 0.326,
+      "best_nll": 1.357177654147148,
+      "last_accuracy": 0.358,
+      "last_nll": 1.3501223701238632
+    }
+  ],
+  "labels": {
+    "adamw": "AdamW",
+    "muon": "Muon + auxiliary AdamW",
+    "sgd": "SGD-W + auxiliary AdamW"
+  },
+  "retrospective_supplement": true,
+  "notes": [
+    "Shared auxiliary AdamW; hidden optimizer differs.",
+    "Best selected only using validation NLL.",
+    "Sample SD across 3 seeds is not a confidence interval.",
+    "Training time cannot be interpreted as an isolated optimizer speed benchmark across different dates."
+  ]
+}

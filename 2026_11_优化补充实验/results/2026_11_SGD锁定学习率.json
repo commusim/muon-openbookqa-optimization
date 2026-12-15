@@ -1,0 +1,95 @@
+{
+  "locked_at": "2026-12-01T23:56:01+08:00",
+  "selected_lr": 0.1,
+  "criterion": "validation answer NLL",
+  "test_used": false,
+  "tuning": [
+    {
+      "status": "complete",
+      "optimizer": "sgd",
+      "phase": "tune",
+      "seed": 0,
+      "lr": 0.01,
+      "steps": 156,
+      "baseline_validation": {
+        "count": 500,
+        "accuracy": 0.258,
+        "answer_nll": 1.6570176568031312
+      },
+      "best_validation": {
+        "count": 500,
+        "accuracy": 0.252,
+        "answer_nll": 1.388037632703781,
+        "step": 156,
+        "epoch": 2
+      },
+      "last_validation": {
+        "count": 500,
+        "accuracy": 0.252,
+        "answer_nll": 1.388037632703781
+      },
+      "train_seconds": 1272.8118612999992,
+      "end_to_end_seconds": 1439.760013,
+      "peak_memory_bytes": 2033515008,
+      "test_evaluated": false
+    },
+    {
+      "status": "complete",
+      "optimizer": "sgd",
+      "phase": "tune",
+      "seed": 0,
+      "lr": 0.1,
+      "steps": 156,
+      "baseline_validation": {
+        "count": 500,
+        "accuracy": 0.258,
+        "answer_nll": 1.6570176568031312
+      },
+      "best_validation": {
+        "count": 500,
+        "accuracy": 0.268,
+        "answer_nll": 1.379997790813446,
+        "step": 156,
+        "epoch": 2
+      },
+      "last_validation": {
+        "count": 500,
+        "accuracy": 0.268,
+        "answer_nll": 1.379997790813446
+      },
+      "train_seconds": 1540.9610326999987,
+      "end_to_end_seconds": 1653.3088125,
+      "peak_memory_bytes": 2033515008,
+      "test_evaluated": false
+    },
+    {
+      "status": "complete",
+      "optimizer": "sgd",
+      "phase": "tune",
+      "seed": 0,
+      "lr": 1.0,
+      "steps": 156,
+      "baseline_validation": {
+        "count": 500,
+        "accuracy": 0.258,
+        "answer_nll": 1.6570176568031312
+      },
+      "best_validation": {
+        "count": 500,
+        "accuracy": 0.25,
+        "answer_nll": 1.3877088737487793,
+        "step": 156,
+        "epoch": 2
+      },
+      "last_validation": {
+        "count": 500,
+        "accuracy": 0.25,
+        "answer_nll": 1.3877088737487793
+      },
+      "train_seconds": 1129.7664623000003,
+      "end_to_end_seconds": 1242.9093963999999,
+      "peak_memory_bytes": 2033515008,
+      "test_evaluated": false
+    }
+  ]
+}

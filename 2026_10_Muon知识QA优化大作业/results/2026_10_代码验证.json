@@ -1,0 +1,23 @@
+{
+  "recorded_at": "2026-12-15T12:18:04+08:00",
+  "status": "passed",
+  "kind": "synthetic_code_validation_only",
+  "real_qa_training_run": false,
+  "official_model_loaded": false,
+  "checks": [
+    "facts_and_answers_not_inserted_in_prompt",
+    "answer_only_loss_and_next_token_shift",
+    "uneven_microbatch_gradient_accumulation",
+    "shared_embedding_not_double_updated",
+    "four_candidate_scoring_label_mapping",
+    "both_optimizers_train_save_reload_on_synthetic_data",
+    "existing_runs_not_overwritten",
+    "test_guard_blocks_unconfirmed_test_access",
+    "csv_aggregation_from_synthetic_runs",
+    "learning_rate_selection_uses_validation_only",
+    "resume_skips_only_complete_matching_runs",
+    "inconsistent_tuning_settings_rejected"
+  ],
+  "torch": "2.1.2+cu118",
+  "note": "Toy checkpoints and synthetic datasets were temporary and removed; no benchmark accuracy is reported."
+}

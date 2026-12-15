@@ -1,0 +1,8 @@
+{
+  "recorded_at": "2026-11-01T23:56:00+08:00",
+  "selected_lrs": {
+    "adamw": 0.0001,
+    "muon": 0.005
+  },
+  "test_used": false
+}

@@ -1,0 +1,9 @@
+{
+  "recorded_at": "2026-11-01T21:10:56+08:00",
+  "kind": "small_matrix_simulation",
+  "qa_experiment": false,
+  "steps": 100,
+  "smoothness_checks_passed": true,
+  "summed_bound_passed": true,
+  "note": "Different methods have separately defined step scales; this is not a QA performance comparison."
+}

@@ -1,0 +1,12 @@
+{
+  "recorded_at": "2026-10-31T20:25:53+08:00",
+  "official_release_url": "https://s3-us-west-2.amazonaws.com/ai2-website/data/OpenBookQA-V1-Sep2018.zip",
+  "archive_bytes": 1446098,
+  "main_split_counts": {
+    "train": 4957,
+    "validation": 500,
+    "test": 500
+  },
+  "facts_or_retrieval_used": false,
+  "qa_training_run": false
+}

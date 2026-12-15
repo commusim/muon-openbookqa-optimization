@@ -1,0 +1,49 @@
+{
+  "checked_at": "2026-12-01T22:40:51+08:00",
+  "hidden_decoupled_sgd_formula_passed": true,
+  "auxiliary_adamw_matches_original": true,
+  "parameter_partition": [
+    {
+      "name": "embedding.weight",
+      "shape": [
+        5,
+        3
+      ],
+      "numel": 15,
+      "group": "aux_decay"
+    },
+    {
+      "name": "hidden.weight",
+      "shape": [
+        3,
+        3
+      ],
+      "numel": 9,
+      "group": "hidden"
+    },
+    {
+      "name": "hidden.bias",
+      "shape": [
+        3
+      ],
+      "numel": 3,
+      "group": "aux_no_decay"
+    },
+    {
+      "name": "norm.weight",
+      "shape": [
+        3
+      ],
+      "numel": 3,
+      "group": "aux_no_decay"
+    },
+    {
+      "name": "norm.bias",
+      "shape": [
+        3
+      ],
+      "numel": 3,
+      "group": "aux_no_decay"
+    }
+  ]
+}

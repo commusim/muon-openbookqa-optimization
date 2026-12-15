@@ -1,0 +1,8 @@
+{
+  "recorded_at": "2026-11-02T03:44:21+08:00",
+  "split": "test",
+  "checkpoint": "best",
+  "count": 500,
+  "accuracy": 0.48,
+  "answer_nll": 1.2150557425171138
+}

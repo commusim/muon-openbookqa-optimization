@@ -1,0 +1,30 @@
+{
+  "created_at": "2026-12-11T14:55:16+08:00",
+  "original_runtime": {
+    "python": "3.9.24",
+    "torch": "2.1.2+cu118",
+    "transformers": "4.41.0",
+    "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "precision": "bf16 autocast; fp32 parameters"
+  },
+  "muon_upstream_commit": "f98f1cacc0263b04290753e32be8d498c1efc806",
+  "included": [
+    "training and evaluation source code",
+    "fixed protocols",
+    "official-data normalized JSONL",
+    "model version metadata without weights",
+    "raw tuning/final logs",
+    "18 test prediction files",
+    "verification scripts",
+    "upstream Muon license"
+  ],
+  "excluded": [
+    "model weights",
+    "training checkpoints",
+    "Python virtual environments",
+    "__pycache__",
+    "interrupted/failed backups"
+  ],
+  "portability": "Supplementary scripts resolve the original project as a sibling directory; MUON_SOURCE_ROOT can override it.",
+  "reproduction_boundary": "Included results support independent recomputation; they are not evidence of a fresh rerun on another machine."
+}
