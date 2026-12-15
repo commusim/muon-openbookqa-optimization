@@ -1,6 +1,6 @@
 # Muon–OpenBookQA Optimization
 
-Reproducible course project studying **Muon, AdamW, and SGD-W** for full fine-tuning of **SmolLM2-135M** on **OpenBookQA**, together with controlled convergence experiments and a 27-page LaTeX report.
+Reproducible course project studying **Muon, AdamW, and SGD-W** for full fine-tuning of **SmolLM2-135M** on **OpenBookQA**, together with controlled convergence experiments and a 22-page LaTeX report in an Acta Automatica Sinica-inspired journal layout.
 
 ## Headline results
 
@@ -20,7 +20,7 @@ The Muon–AdamW paired accuracy differences are **+3.6, −0.6, and +4.6 percen
 .
 ├── 2026_10_Muon知识QA优化大作业/   # Original AdamW/Muon training and evaluation
 ├── 2026_11_优化补充实验/           # SGD-W, controlled theory, and independent checks
-├── report/                        # 27-page report, LaTeX source, and figures
+├── report/                        # 22-page journal-style report, source, class, and figures
 ├── scripts/                       # Snapshot integrity and public-snapshot checks
 ├── verify.py                      # Offline verification entry point
 └── 2026_12_复现说明.md             # Detailed Chinese reproduction guide
@@ -70,8 +70,11 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
 - Muon upstream snapshot: KellerJordan/Muon commit `f98f1cacc0263b04290753e32be8d498c1efc806`; its MIT license and source notice are retained under the original project's `references/` directory.
 - OpenBookQA: official release, normalized into the included JSONL files. See the original dataset paper and release for upstream terms.
 - SmolLM2-135M: model metadata is included, weights are not. See the Hugging Face model card for model terms.
+- Journal layout: adapted from the official Acta Automatica Sinica Chinese LaTeX class (LPPL notice retained in `report/aas-xelatex.cls`) for XeLaTeX. Template page: https://www.aas.net.cn/news/lunwenmoban.htm . This is a course manuscript, not a claim of journal submission or acceptance.
 
 ## Report
+
+The public report has a de-identified first-page course cover. Physical page 2 starts the bilingual-title/abstract journal manuscript; the main text is two-column and the four appendices are single-column. It contains no student name, student ID, school affiliation, advisor information, email address, or workstation path. The local personalized backup is not published.
 
 - [PDF](report/main.pdf)
 - [LaTeX source](report/main.tex)

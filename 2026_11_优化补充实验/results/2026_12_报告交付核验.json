@@ -1,10 +1,13 @@
 {
-  "checked_at": "2026-12-15T12:16:20+08:00",
+  "checked_at": "2026-12-15T14:39:16+08:00",
   "status": "passed",
-  "report_version": "v3.0",
-  "pdf_pages": 27,
+  "document_type": "deidentified_acta_automatica_sinica_style_course_manuscript",
+  "independent_course_cover": true,
+  "deidentified_public_version": true,
+  "journal_body_starts_on_physical_page": 2,
+  "pdf_pages": 22,
   "tables": 11,
-  "figures": 3,
+  "figures": 4,
   "algorithms": 1,
   "appendix_sections": 4,
   "bibliography_entries": 13,
@@ -28,7 +31,8 @@
   "original_test_results_unchanged": true,
   "appendix_per_seed_values_match_raw_records": true,
   "all_bibliography_entries_used": true,
-  "formal_academic_structure": true,
+  "bilingual_titles_abstracts_keywords": true,
+  "overview_framework_present": true,
   "implementation_details_in_appendices": true,
   "no_overfull_warnings": true,
   "no_undefined_references": true,
@@ -39,5 +43,5 @@
   "external_blockers": [
     "Upload to Canvas and save the submission receipt"
   ],
-  "note": "This is a content and reproducibility check, not a Canvas submission confirmation."
+  "note": "This checks the local journal-style course manuscript, not journal or Canvas submission."
 }

@@ -1,38 +1,23 @@
-\documentclass[UTF8,11pt,a4paper,fontset=none]{ctexart}
-\usepackage{geometry}
-\geometry{left=2.35cm,right=2.35cm,top=2.45cm,bottom=2.45cm}
+\documentclass{aas-xelatex}
 \usepackage{amsmath,amssymb,amsthm,mathtools,bm}
 \usepackage{booktabs,tabularx,array,longtable,multirow}
 \usepackage{graphicx,float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage{caption,subcaption}
 \usepackage{xcolor}
 \usepackage{enumitem}
-\usepackage{fancyhdr}
-\usepackage{titlesec}
 \usepackage{microtype}
 \usepackage{fontspec}
 \usepackage{algorithm,algpseudocode}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
-\setmainfont{TeX Gyre Termes}
-\setsansfont{TeX Gyre Heros}
-\setmonofont{Latin Modern Mono}
-\setCJKmainfont{SimSun}
-\setCJKsansfont{Microsoft YaHei}
-\setCJKmonofont{FangSong}
-\linespread{1.25}
-\setlength{\parindent}{2em}
-\setlength{\parskip}{0.32em}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black,
+  pdftitle={Matrix Updates and Convergence Analysis for Muon},
+  pdfauthor={Anonymous Author},pdfsubject={De-identified course research report}}
 \setlength{\emergencystretch}{2em}
-\captionsetup{font=small,labelfont=bf,skip=5pt}
+\captionsetup{font=small,labelfont=bf,labelsep=quad,skip=3pt,justification=centering,singlelinecheck=false}
 \renewcommand{\arraystretch}{1.18}
-\definecolor{navy}{HTML}{203A5B}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small Muon矩阵更新、收敛分析与知识QA实验}
-\fancyhead[R]{\small 优化课程大作业}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
+\definecolor{navy}{HTML}{000000}
 \theoremstyle{plain}
 \newtheorem{theorem}{定理}[section]
 \newtheorem{proposition}[theorem]{命题}
@@ -51,9 +36,6 @@
 \newcommand{\Polar}{\operatorname{P}}
 \newcommand{\rank}{\operatorname{rank}}
 \newcommand{\method}[1]{\textsf{#1}}
-\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.7em}{}
-\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
-\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
 \setlist[itemize]{leftmargin=2em,itemsep=0.25em,topsep=0.35em}
 \setlist[enumerate]{leftmargin=2.2em,itemsep=0.25em,topsep=0.35em}
 \floatname{algorithm}{算法}
@@ -62,53 +44,45 @@
 \renewcommand{\thetable}{\arabic{table}}
 \renewcommand{\thefigure}{\arabic{figure}}
 
-\begin{document}
-\pagenumbering{Roman}
+\newcommand{\AuthorName}{匿名作者}
+\newcommand{\AuthorAffiliation}{单位隐去}
+\newcommand{\AuthorNameEn}{Anonymous Author}
+\newcommand{\AuthorAffiliationEn}{Affiliation withheld}
 
+\begin{document}
+\onecolumn
+\pagenumbering{Roman}
 \begin{titlepage}
 \centering
 \vspace*{1.1cm}
-{\Large 2026年秋季\quad 优化课程大作业\par}
+{\Large 2026年秋季\quad 优化与博弈课程大作业\par}
 \vspace{1.8cm}
 {\sffamily\bfseries\fontsize{24}{34}\selectfont Muon优化器的矩阵更新、\\[0.18em]收敛分析与小型知识问答实验\par}
 \vspace{1.3cm}
 {\large ——AdamW、Muon与SGD-W的理论及实证比较\par}
 \vfill
 \begin{tabular}{rl}
-课程 & 优化\\
-研究对象 & Muon隐藏矩阵更新\\
-对照方法 & AdamW；SGD-W（零动量SGD＋解耦权重衰减）\\
-实验任务 & OpenBookQA闭卷四选一知识问答\\
-实验模型 & SmolLM2-135M全参数微调\\
-报告类型 & 正式课程学术论文（含附录）\\
-报告版本 & v3.0\\
-日期 & 2026年12月15日\\
+课程名称 & 优化与博弈\\
+稿件类型 & 去标识化课程研究报告\\[0.35em]
+\multicolumn{2}{l}{\textbf{代码与复现材料：}}\\[-0.15em]
+\multicolumn{2}{l}{\url{https://github.com/commusim/muon-openbookqa-optimization}}\\
 \end{tabular}
 \vfill
-{\small 原始课程PPT记录的提交截止时间：2026年12月30日24:00\par}
 \end{titlepage}
-\thispagestyle{empty}
-\pagenumbering{roman}
-
-\begin{abstract}
-矩阵参数在Transformer的注意力投影、前馈网络和输出层中占据核心位置，但常用的一阶优化器通常将参数视为向量或独立坐标集合，并不显式利用矩阵奇异方向的结构。Muon通过对隐藏层矩阵的动量方向施加Newton--Schulz正交化近似，为研究“更新方向的几何结构如何影响优化”提供了具体对象。本文围绕三个问题展开：精确极分解方向具有何种数学解释与收敛保证；实用Muon与这一理想化方向之间存在哪些假设差距；在固定模型、数据、训练预算和选模规则下，Muon相对AdamW与普通SGD-W呈现怎样的经验表现。
-
-本文首先梳理随机梯度、坐标自适应、张量预条件及范数最速下降的关系，随后从谱范数与核范数对偶出发，给出精确极分解更新的自包含驻点界证明。在目标下有界、梯度Frobenius范数$L$-Lipschitz以及使用全梯度精确极方向的条件下，证明平均梯度核范数满足$\frac1T\sum_t\|\nabla f(W_t)\|_*\leq\Delta/(\eta T)+Ld\eta/2$，并通过步长选择得到$O(T^{-1/2})$速率；另给出近似方向的单步误差界和条件无偏随机SGD的加权驻点界。受控二次目标实验用于核验这些公式，而不替代真实神经网络的收敛证明。
-
-实证部分在SmolLM2-135M上进行OpenBookQA全参数微调。三种方法各进行3档学习率调参与3个随机种子的正式训练，所有best检查点均只由验证答案负对数似然确定。最终best测试正确率分别为AdamW 49.20\%、Muon 51.73\%和SGD-W 35.33\%。Muon平均领先AdamW 2.53个百分点，但配对种子差为$+3.6$、$-0.6$和$+4.6$个百分点，尚不能据此断言稳定或统计显著优势。Muon同时表现出最快的训练拟合和最大的后期验证NLL反弹，说明优化速度、检查点选择与泛化必须联合分析。本文的结论限于当前离散学习率网格、小模型和短训练预算；含动量、有限步Newton--Schulz、梯度裁剪和辅助AdamW的实际训练不被声称继承精确极方向定理的完整保证。
-
-\textbf{关键词：}Muon；AdamW；随机梯度下降；极分解；谱范数；收敛分析；OpenBookQA
-\end{abstract}
-
-\newpage
-\begingroup
-\small
-\setlength{\parskip}{0pt}
-\linespread{1.08}\selectfont
-\tableofcontents
-\endgroup
 \clearpage
 \pagenumbering{arabic}
+\setcounter{page}{1}
+
+\cntitle{Muon优化器的矩阵更新、收敛分析与知识问答实验}
+\cnauthor{\AuthorName}
+\cnabstract{研究Muon矩阵更新的几何解释、收敛性质及知识问答表现。在目标下有界、梯度Lipschitz和全梯度精确极方向条件下，证明平均梯度核范数驻点界，平衡步长对应$O(T^{-1/2})$速率。统一比较SmolLM2-135M在OpenBookQA上的AdamW、Muon与SGD-W微调，最佳检查点仅由验证答案NLL选取，测试准确率分别为49.20\%、51.73\%和35.33\%。Muon平均领先AdamW 2.53个百分点，但三个种子的配对结果未证显著优势，并有更大的验证NLL反弹。结论限于当前网格、小模型和短训练预算，不将理想化定理直接外推至实际训练。}
+\cnkeyword{Muon，矩阵优化，极分解，收敛分析，知识问答}
+\entitle{Matrix Updates, Convergence Analysis, and Knowledge Question Answering Experiments for the Muon Optimizer}
+\enauthor{\AuthorNameEn}
+\enabstract{This paper studies the geometry, convergence properties, and knowledge question answering performance of Muon matrix updates. Under a lower-bounded objective, an $L$-Lipschitz Frobenius gradient, and full-gradient exact polar updates, an average gradient nuclear-norm stationarity bound is proved, with a balanced step size yielding an $O(T^{-1/2})$ rate. AdamW, Muon, and SGD-W are compared through full fine-tuning of SmolLM2-135M on OpenBookQA, with best checkpoints selected only by validation answer negative log-likelihood. Their best test accuracies are 49.20\%, 51.73\%, and 35.33\%, respectively. Muon exceeds AdamW by 2.53 percentage points on average, but three paired seeds do not establish statistical significance, and Muon exhibits a larger validation-NLL rebound. The conclusions are limited to the current learning-rate grids, small model, and short training budget. The idealized theorem is not directly extended to practical training with momentum, clipping, finite-step Newton--Schulz, and auxiliary AdamW.}
+\enkeyword{Muon, matrix optimization, polar decomposition, convergence analysis, knowledge question answering}
+\maketitle
+\pagestyle{aasheadings}
 
 \section{引言}
 \subsection{研究背景与问题动机}
@@ -131,9 +105,32 @@ Muon的核心做法是对隐藏层矩阵的动量方向进行正交化型变换�
   \item \textbf{实验问题：}在相同模型、数据、训练轮数和调参预算下，Muon、AdamW与零动量SGD-W在知识问答微调中的训练拟合、验证选择和最终测试表现有何差异？
 \end{enumerate}
 
-三个问题对应三类不同证据。算法公式和代码核验回答“实现了什么”；数学定理和受控仿真回答“理想化对象具有什么性质”；真实QA训练回答“当前实际系统产生了什么经验结果”。其中任何一类证据都不能单独替代另外两类。特别是，受控实验满足上界不等于真实网络满足定理假设，测试正确率更高也不等于已经识别出唯一因果机制。
+三个问题对应三类不同证据。算法公式和代码核验回答“实现了什么”；数学定理和受控仿真回答“理想化对象具有什么性质”；真实QA训练回答“所述实际系统产生了什么经验结果”。其中任何一类证据都不能单独替代另外两类。特别是，受控实验满足上界不等于真实网络满足定理假设，测试正确率更高也不等于已经识别出唯一因果机制。
 
-\subsection{本文工作与报告结构}
+图\ref{fig:overview}概括本文的总体研究框架。理论路径从矩阵极分解和谱范数最速下降出发，经收敛分析与受控数值实验检验公式；实验路径在统一数据、模型和训练预算下比较三种优化方法，并以验证集选模和测试集重算约束经验结论。两条路径在结论处汇合，但“有限对应”意味着理论假设与真实实现之间的差异必须保留，而不能用一条路径替代另一条路径。
+\begin{figure*}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  frameworkbox/.style={draw=navy!65,rounded corners=2.5pt,align=center,inner sep=7pt,fill=blue!3},
+  frameworkarrow/.style={-{Latex[length=2.4mm]},draw=navy!70,line width=0.8pt},
+  frameworkdash/.style={{Latex[length=2.2mm]}-{Latex[length=2.2mm]},draw=navy!55,dashed,line width=0.7pt}
+]
+\node[frameworkbox,text width=0.82\textwidth] (goal) at (0,0) {\textbf{\color{navy}研究目标}\\[0.15em]理解矩阵更新的几何结构、收敛性质及其在知识问答微调中的经验表现};
+\node[frameworkbox,text width=5.9cm,minimum height=2.55cm] (theory) at (-4.0,-3.15) {\textbf{\color{navy}理论路径}\\[0.2em]精确极分解与谱范数最速下降\\$\downarrow$\\下降引理、平均核范数驻点界\\随机噪声与近似方向误差\\[0.15em]\textbf{受控二次目标：}逐步与求和界核验};
+\node[frameworkbox,text width=5.9cm,minimum height=2.55cm] (experiment) at (4.0,-3.15) {\textbf{\color{navy}实验路径}\\[0.2em]OpenBookQA与SmolLM2-135M\\$\downarrow$\\AdamW、Muon、SGD-W统一对照\\验证答案NLL选模\\测试集仅用于最终评估\\[0.15em]\textbf{独立重算：}日志与9,000条逐题预测};
+\node[frameworkbox,text width=0.80\textwidth] (joint) at (0,-6.85) {\textbf{\color{navy}联合解释与结论边界}\\[0.15em]联合分析训练拟合、验证反弹、检查点选择和测试表现\\区分可证明结论、经验观察及当前证据不能支持的主张};
+\draw[frameworkarrow] (goal.south) -- ++(0,-0.35) -| (theory.north);
+\draw[frameworkarrow] (goal.south) -- ++(0,-0.35) -| (experiment.north);
+\draw[frameworkdash] (theory.east) -- node[above,font=\footnotesize]{有限对应} node[below,font=\footnotesize]{假设约束} (experiment.west);
+\draw[frameworkarrow] (theory.south) -- ++(0,-0.25) -| ([xshift=-3.2cm]joint.north);
+\draw[frameworkarrow] (experiment.south) -- ++(0,-0.25) -| ([xshift=3.2cm]joint.north);
+\end{tikzpicture}
+\caption{总体研究框架。理论分析与真实QA实验构成两条互补证据路径；受控数值实验和独立结果重算分别约束其可靠性，最终只在各自假设与证据边界内作联合解释。\\ Overall research framework with complementary theoretical and empirical evidence paths}
+\label{fig:overview}
+\end{figure*}
+
+\subsection{本文工作与论文结构}
 本文的工作是围绕既有Muon方法进行理论梳理、证明重建和受控实验整合，不声称提出新的优化器或新的Muon收敛理论。主要内容包括：
 \begin{itemize}
   \item 从坐标自适应、张量预条件和谱范数最速下降三个视角定位Muon，并明确外部大规模训练结果与本文小模型证据的分工；
@@ -169,9 +166,9 @@ v_t&=\beta_2v_{t-1}+(1-\beta_2)g_t^{\odot2},\\
 Shampoo为张量的不同维度维护预条件矩阵，通过结构化矩阵运算构造更新方向\cite{gupta2018shampoo}。与逐坐标二阶矩相比，这类方法显式利用参数张量的行列结构，但预条件器的构造、求逆或特征分解也会引入额外计算。SOAP进一步把Shampoo的预条件特征基与Adam式二阶矩更新联系起来，在缓慢变化的旋转坐标系中执行自适应更新\cite{vyas2024soap}。这说明矩阵结构与坐标自适应并非互斥设计。
 
 Muon同样利用矩阵结构，但其直接操作是对动量矩阵作正交化近似，而不是复现Shampoo或SOAP的预条件公式。将这些方法放在同一“结构化更新”脉络下有助于比较其动机，但不能据此声称它们具有相同的更新方向、计算开销或收敛理论。表\ref{tab:related}概括本文涉及的方法及其证据角色。
-\begin{table}[htbp]
+\begin{table*}[htbp]
 \centering
-\caption{相关优化方法的结构与本文讨论边界}
+\caption{相关优化方法的结构与本文讨论边界\\ Structures of related optimization methods and their discussion boundaries}
 \label{tab:related}
 \small
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{6.0cm}>{\raggedright\arraybackslash}X}
@@ -185,7 +182,7 @@ SOAP & 在Shampoo特征基中执行Adam式更新 & 说明矩阵结构与坐标�
 Muon & 对隐藏矩阵动量作Newton--Schulz正交化近似，再配合形状缩放和解耦衰减 & 本文主线；实际实现只近似精确极方向\\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{table*}
 
 \subsection{Muon与范数最速下降视角}
 Bernstein和Newhouse将多类优化器重新解释为不同范数下的最速下降，并主张根据张量在网络中的作用选择几何度量\cite{bernstein2024oldoptimizer}。在这一视角下，更新方向不仅由目标函数决定，也由对参数步长的几何约束决定。Li和Hong进一步将Muon与谱范数约束下的专门最速下降方法联系起来，并分析其不同版本\cite{li2025muonnote}。本文第3--4节采用谱范数--核范数对偶重建精确方向的数学性质，属于这一研究脉络下的自包含说明。
@@ -196,8 +193,10 @@ Bernstein和Newhouse将多类优化器重新解释为不同范数下的最速下
 \subsection{符号、矩阵范数与更新几何}
 本文用$G\in\R^{m\times n}$表示矩阵梯度或动量方向，$W$表示对应参数矩阵。Frobenius范数$\norm{G}_F$对应向量展开后的欧氏范数；谱范数$\norm{G}_2$是最大奇异值；核范数$\norm{G}_*$是全部奇异值之和。对秩为$r$的矩阵，有
 \begin{equation}
-\norm{G}_2\leq\norm{G}_F\leq\norm{G}_*\leq\sqrt r\,\norm{G}_F,
-\qquad r\leq d:=\min(m,n).
+\begin{aligned}
+\norm{G}_2&\leq\norm{G}_F\leq\norm{G}_*\leq\sqrt r\,\norm{G}_F,\\
+r&\leq d:=\min(m,n).
+\end{aligned}
 \label{eq:norm-chain}
 \end{equation}
 这些范数分别刻画最大方向强度、总体能量和奇异方向总量，在证明中承担不同作用。内取$\inner{A}{B}=\operatorname{tr}(A^\top B)$时，谱范数与核范数互为对偶：
@@ -217,9 +216,10 @@ Bernstein和Newhouse将多类优化器重新解释为不同范数下的最速下
 \end{definition}
 若$\rank(G)=r>0$，则
 \begin{equation}
-\norm{\Polar(G)}_2=1,\qquad
-\norm{\Polar(G)}_F^2=r,\qquad
-\inner{G}{\Polar(G)}=\norm{G}_*.
+\begin{aligned}
+\norm{\Polar(G)}_2&=1,\qquad \norm{\Polar(G)}_F^2=r,\\
+\inner{G}{\Polar(G)}&=\norm{G}_*.
+\end{aligned}
 \label{eq:polar-properties}
 \end{equation}
 其证明由奇异值分解直接展开，详见附录\ref{app:polar-proof}。直观上，$\Polar(G)$保留左右奇异向量所张成的方向结构，却把所有非零奇异值统一为1。因此，它不是对原梯度作简单全局归一化，而是改变不同奇异方向之间的相对尺度。
@@ -228,8 +228,8 @@ Bernstein和Newhouse将多类优化器重新解释为不同范数下的最速下
 
 \subsection{实用Muon更新}
 本实验采用Keller Jordan实现快照\texttt{f98f1cacc0263b04290753e32be8d498c1efc806}\cite{jordan2024muon}。对隐藏层矩阵$W$，实际计算包括动量、Nesterov式组合、有限步Newton--Schulz变换、形状缩放和解耦衰减，概括见算法\ref{alg:muon}。
-\begin{algorithm}[htbp]
-\caption{本文QA实验中的Muon隐藏矩阵更新}
+\begin{algorithm*}[htbp]
+\caption{本文QA实验中的Muon隐藏矩阵更新\\ Muon hidden-matrix update in the QA experiments}
 \label{alg:muon}
 \begin{algorithmic}[1]
 \Require 参数$W$，批次矩阵梯度$G_t$，动量系数$\beta$，步长$\eta_t$，衰减系数$\lambda$
@@ -240,7 +240,7 @@ Bernstein和Newhouse将多类优化器重新解释为不同范数下的最速下
 \State $W_{t+1}\leftarrow(1-\eta_t\lambda)W_t-\eta_t s(m,n)Q_t$
 \Ensure 更新后的隐藏矩阵$W_{t+1}$
 \end{algorithmic}
-\end{algorithm}
+\end{algorithm*}
 
 Newton--Schulz迭代使用
 \begin{equation}
@@ -249,17 +249,19 @@ A=XX^\top,\qquad B=bA+cA^2,\qquad X\leftarrow aX+BX,
 \end{equation}
 其中$(a,b,c)=(3.4445,-4.7750,2.0315)$。有限步多项式通常不能把每个非零奇异值精确变成1；输入归一化、迭代次数和矩阵形状都会影响近似。实际更新因此写成
 \begin{equation}
-W_{t+1}=(1-\eta_t\lambda)W_t-\eta_t s(m,n)Q_t,
-\qquad Q_t\approx\Polar(H_t),
+\begin{aligned}
+W_{t+1}&=(1-\eta_t\lambda)W_t-\eta_t s(m,n)Q_t,\\
+Q_t&\approx\Polar(H_t),
+\end{aligned}
 \label{eq:muon-practical}
 \end{equation}
 而不能直接替换为$W_{t+1}=W_t-\eta_t\Polar(\nabla f(W_t))$。二者的差异不是排版细节，而是后续理论适用边界的核心。
 
 \subsection{三方法参数分组与对照含义}
 为了尽可能把比较聚焦于隐藏矩阵更新，三种方法采用表\ref{tab:groups}所示分组。
-\begin{table}[htbp]
+\begin{table*}[htbp]
 \centering
-\caption{三种方法在QA实验中的更新对象}
+\caption{三种方法在QA实验中的更新对象\\ Update targets of the three methods in the QA experiments}
 \label{tab:groups}
 \small
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
@@ -271,7 +273,7 @@ Muon & 动量＋5步NS近似＋形状缩放＋解耦衰减 & 辅助AdamW\\
 SGD-W & 零动量SGD＋解耦衰减 & 与Muon相同的辅助AdamW\\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{table*}
 
 Muon与SGD-W在非隐藏矩阵参数上共享辅助AdamW，从而隔离一部分实现差异；AdamW则代表完全逐坐标的常用基线。输入嵌入与输出嵌入共享参数时只保留一份，避免重复加入不同优化器组。这里的SGD-W不是“全模型原始SGD”，Muon实验也不是“全模型所有参数均由同一矩阵公式更新”。这些定义决定了实验结论只能针对本文明确实现的三方法系统。
 
@@ -303,7 +305,10 @@ D_t=\Polar(\nabla f(W_t)),\qquad W_{t+1}=W_t-\eta D_t.
 \label{lem:one-step}
 在假设\ref{ass:bounded}--\ref{ass:exact}下，对任意$\eta>0$，
 \begin{equation}
-f(W_{t+1})\leq f(W_t)-\eta\norm{\nabla f(W_t)}_*+\frac{L\eta^2}{2}\rank(\nabla f(W_t)).
+\begin{aligned}
+f(W_{t+1})\leq{}& f(W_t)-\eta\norm{\nabla f(W_t)}_*\\
+&+\frac{L\eta^2}{2}\rank(\nabla f(W_t)).
+\end{aligned}
 \label{eq:single-rank}
 \end{equation}
 进一步有
@@ -342,9 +347,11 @@ f(W_{t+1})\leq f(W_t)-\eta\inner{G_t}{D_t}+\frac{L\eta^2}{2}\norm{D_t}_F^2.
 \]
 对$t=0,\ldots,T-1$求和，利用望远镜和及$f(W_T)\geq f_{\inf}$：
 \[
+\begin{aligned}
 \eta\sum_{t=0}^{T-1}\norm{\nabla f(W_t)}_*
-\leq f(W_0)-f(W_T)+\frac{Ld\eta^2T}{2}
-\leq\Delta+\frac{Ld\eta^2T}{2}.
+&\leq f(W_0)-f(W_T)+\frac{Ld\eta^2T}{2}\\
+&\leq\Delta+\frac{Ld\eta^2T}{2}.
+\end{aligned}
 \]
 两边除以$\eta T$得到式\eqref{eq:polar-bound}。右端关于$\eta$的两项分别随步长递减和递增，在一阶最优条件$-\Delta/(\eta^2T)+Ld/2=0$处取得最小值，从而得到给定步长及式\eqref{eq:polar-rate}。
 \end{proof}
@@ -377,18 +384,21 @@ f(W_{t+1})\leq f(W_t)-\eta\inner{G_t}{D_t}+\frac{L\eta^2}{2}\norm{D_t}_F^2.
 \label{prop:approx}
 在假设\ref{ass:bounded}和\ref{ass:smooth}下，令$P_t=\Polar(G_t)$，$W_{t+1}=W_t-\eta Q_t$，并假设$\norm{Q_t-P_t}_F\leq\varepsilon_t$。则
 \begin{equation}
-f(W_{t+1})\leq f(W_t)-\eta\norm{G_t}_*
-+\eta\norm{G_t}_F\varepsilon_t
-+L\eta^2(d+\varepsilon_t^2).
+\begin{aligned}
+f(W_{t+1})\leq{}& f(W_t)-\eta\norm{G_t}_*\\
+&+\eta\norm{G_t}_F\varepsilon_t+L\eta^2(d+\varepsilon_t^2).
+\end{aligned}
 \label{eq:approx-one-step}
 \end{equation}
 \end{proposition}
 \begin{proof}
 由Cauchy--Schwarz不等式，
 \[
+\begin{aligned}
 \inner{G_t}{Q_t}
-=\inner{G_t}{P_t}+\inner{G_t}{Q_t-P_t}
-\geq\norm{G_t}_*-\norm{G_t}_F\varepsilon_t.
+&=\inner{G_t}{P_t}+\inner{G_t}{Q_t-P_t}\\
+&\geq\norm{G_t}_*-\norm{G_t}_F\varepsilon_t.
+\end{aligned}
 \]
 同时$\norm{Q_t}_F^2\leq2\norm{P_t}_F^2+2\norm{Q_t-P_t}_F^2\leq2d+2\varepsilon_t^2$。将两式代入光滑性二次上界即得式\eqref{eq:approx-one-step}。
 \end{proof}
@@ -397,9 +407,11 @@ f(W_{t+1})\leq f(W_t)-\eta\norm{G_t}_*
 \subsection{条件无偏随机SGD的辅助结果}
 非凸随机规划中，以梯度范数度量近似驻点是常见分析口径\cite{ghadimi2013stochastic,bottou2018optimization}。为与随机优化基础及受控随机实验衔接，考虑原始更新$\theta_{t+1}=\theta_t-\eta_tg_t$，其中
 \begin{equation}
-g_t=\nabla F(\theta_t)+\xi_t,\qquad
-\E[\xi_t\mid\mathcal F_{t-1}]=0,\qquad
-\E[\norm{\xi_t}^2\mid\mathcal F_{t-1}]\leq\frac{\sigma^2}{b_t}.
+\begin{aligned}
+g_t&=\nabla F(\theta_t)+\xi_t,\\
+\E[\xi_t\mid\mathcal F_{t-1}]&=0,\\
+\E[\norm{\xi_t}^2\mid\mathcal F_{t-1}]&\leq\frac{\sigma^2}{b_t}.
+\end{aligned}
 \label{eq:sgd-noise}
 \end{equation}
 设$b_t\geq b>0$，$F$满足欧氏空间中的$L$-光滑和下有界条件，且$0<\eta_t\leq1/L$。则
@@ -432,9 +444,10 @@ g_t=\nabla F(\theta_t)+\xi_t,\qquad
 \subsection{评价指标与统计口径}
 本文报告答案NLL和四选一准确率。对第$i$题，记正确答案为$y_i$，四个候选集合为$\mathcal C_i$。答案NLL是正确答案在完整词表分布下的负对数概率，准确率则只比较四个候选的相对排序：
 \begin{equation}
-\widehat y_i=\arg\min_{c\in\mathcal C_i}\operatorname{NLL}_\theta(c\mid x_i),
-\qquad
-\operatorname{Acc}=\frac1n\sum_{i=1}^n\mathbf 1\{\widehat y_i=y_i\}.
+\begin{aligned}
+\widehat y_i&=\arg\min_{c\in\mathcal C_i}\operatorname{NLL}_\theta(c\mid x_i),\\
+\operatorname{Acc}&=\frac1n\sum_{i=1}^n\mathbf 1\{\widehat y_i=y_i\}.
+\end{aligned}
 \end{equation}
 更低NLL不必然对应更高准确率：正确答案的绝对概率可能下降，同时其相对其他三个选项的排序仍保持不变。反之，候选排序改善也不保证完整词表上的概率校准改善。
 
@@ -454,14 +467,14 @@ g_t=\nabla F(\theta_t)+\xi_t,\qquad
 最终选择AdamW $10^{-4}$、Muon $5\times10^{-3}$和SGD-W $0.1$。正式训练种子为17、29、43，测试只在配置与检查点规则锁定后运行。18份调参与正式训练记录还共同给出未微调基线：同一500题验证集上的正确率为25.8\%、答案NLL为1.6570，说明各组从相同初始模型状态出发。
 
 \subsection{可复现性与数据核验}
-数据、模型文件、配置、参数分组、逐步训练日志、检查点和逐题预测均保留。正式结果完成后，从18份测试预测文件重新计算准确率与答案NLL，每个文件检查500个唯一测试ID及其与官方测试ID集合的一致性，并检查best检查点确由验证NLL最低轮次产生。9次调参与9次正式训练的聚合指标也从原始JSONL重新生成，而不是从报告表格反向复制。详细文件清单和执行顺序见附录\ref{app:reproduction}。
+数据、模型文件、配置、参数分组、逐步训练日志、检查点和逐题预测均保留。正式结果完成后，从18份测试预测文件重新计算准确率与答案NLL，每个文件检查500个唯一测试ID及其与官方测试ID集合的一致性，并检查best检查点确由验证NLL最低轮次产生。9次调参与9次正式训练的聚合指标也从原始JSONL重新生成，而不是从论文表格反向复制。详细文件清单和执行顺序见附录\ref{app:reproduction}。
 
 \section{实验结果}
 \subsection{学习率选择及其边界}
 表\ref{tab:selected}汇总各候选网格中的最佳验证NLL与锁定学习率，9次调参的逐轮完整结果见附录表\ref{tab:tuning-full}。
-\begin{table}[htbp]
+\begin{table*}[htbp]
 \centering
-\caption{验证集学习率选择结果}
+\caption{验证集学习率选择结果\\ Learning-rate selection results on the validation set}
 \label{tab:selected}
 \small
 \begin{tabular}{lcccc}
@@ -473,7 +486,7 @@ Muon & 3 & $5\times10^{-3}$ & 2 & 1.1566\\
 SGD-W & 3 & 0.1 & 2 & 1.3800\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 AdamW和Muon均在各自最大候选学习率上取得最低验证NLL，SGD-W则在中间候选0.1上取得最低值。因此，“选中”只表示当前离散网格中的最小验证NLL，不表示连续学习率空间的全局最优。尤其前两种方法的选择位于网格上边界，更宽网格可能改变结果。本文保留这一边界，而没有在看到测试成绩后追加学习率并重新挑选获胜配置。
 
@@ -481,17 +494,17 @@ AdamW和Muon均在各自最大候选学习率上取得最低验证NLL，SGD-W则
 
 \subsection{训练拟合与验证反弹}
 图\ref{fig:loss}给出三种方法三个种子的平均训练与验证NLL曲线。左图的训练NLL按每个在线批次题数加权，右图是每轮结束后在完整验证集上的NLL。二者数据来源和统计口径不同，不应把在线训练NLL解释为每轮结束后重新计算的全训练集损失。
-\begin{figure}[H]
+\begin{figure*}[!t]
   \centering
   \includegraphics[width=\textwidth]{figures/loss_curves.png}
-  \caption{三种方法的训练拟合与验证NLL。阴影表示种子间变化；训练NLL持续下降不等于验证表现持续改善。}
+  \caption{三种方法的训练拟合与验证NLL。阴影表示种子间变化；训练NLL持续下降不等于验证表现持续改善。\\ Training fit and validation NLL; shading denotes variation across seeds}
   \label{fig:loss}
-\end{figure}
+\end{figure*}
 
 表\ref{tab:fit}从原始逐步日志重新汇总训练拟合、最佳验证NLL、末轮验证NLL和反弹幅度。最佳验证NLL先对每个种子的5轮取最小值，再在3个种子间平均；反弹定义为同一种子“第5轮验证NLL减去最佳验证NLL”，再取平均。
-\begin{table}[htbp]
+\begin{table*}[htbp]
 \centering
-\caption{三种子的平均训练拟合、验证反弹与梯度裁剪频率}
+\caption{三种子的平均训练拟合、验证反弹与梯度裁剪频率\\ Mean training fit, validation rebound, and clipping frequency across three seeds}
 \label{tab:fit}
 \small
 \begin{tabular}{lcccccc}
@@ -503,7 +516,7 @@ Muon & 1.3286 & \textbf{0.0020} & \textbf{1.1186} & 3.0096 & $+1.8911$ & 69.1\%\
 SGD-W & 1.4350 & 1.2359 & 1.3558 & 1.3586 & $+0.0028$ & 100\%\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 Muon和AdamW都能快速降低训练NLL，Muon第5轮平均训练NLL已降至0.0020，显示极强的经验风险拟合。SGD-W第5轮仍为1.2359，说明在同一短预算下，零动量隐藏矩阵更新对训练目标的拟合有限。训练拟合强度本身不是泛化证据：如果训练loss持续下降而验证NLL上升，继续优化经验风险可能主要改善训练样本上的置信度，而非未见题目的概率预测。
 
@@ -513,9 +526,9 @@ Muon和AdamW都能快速降低训练NLL，Muon第5轮平均训练NLL已降至0.0
 
 \subsection{最终测试结果}
 表\ref{tab:test}及图\ref{fig:test}给出按验证NLL选出的best检查点结果，同时保留last口径用于过程分析。
-\begin{table}[htbp]
+\begin{table*}[htbp]
 \centering
-\caption{三个种子的最终测试结果（均值$\pm$样本标准差）}
+\caption{三个种子的最终测试结果（均值$\pm$样本标准差）\\ Final test results over three seeds (mean $\pm$ sample standard deviation)}
 \label{tab:test}
 \small
 \begin{tabular}{lcccc}
@@ -527,13 +540,13 @@ Muon＋辅助AdamW & $\mathbf{51.73\%\pm1.68}$ & $\mathbf{1.1513}$ & $52.93\%\pm
 SGD-W＋辅助AdamW & $35.33\%\pm2.80$ & 1.3500 & $36.60\%\pm1.93$ & 1.3493\\
 \bottomrule
 \end{tabular}
-\end{table}
-\begin{figure}[H]
+\end{table*}
+\begin{figure*}[!t]
   \centering
   \includegraphics[width=0.96\textwidth]{figures/test_comparison.png}
-  \caption{三种方法best测试准确率与答案NLL；散点为三个随机种子。误差棒为样本标准差，不是置信区间。}
+  \caption{三种方法best测试准确率与答案NLL；散点为三个随机种子。误差棒为样本标准差，不是置信区间。\\ Best test accuracy and answer NLL; points denote seeds and error bars denote sample standard deviations}
   \label{fig:test}
-\end{figure}
+\end{figure*}
 
 Muon平均best正确率为51.73\%，比AdamW高2.53个百分点，同时best NLL更低。这一结果支持“当前设置下Muon具有平均经验优势”，但不支持“所有随机种子均优于AdamW”。三个配对种子的正确率差为$+3.6$、$-0.6$和$+4.6$个百分点，其中种子29上AdamW更好。由于样本量只有三个种子，本文不进行事后显著性包装，而将配对差作为结果解释的必要组成部分。
 
@@ -571,18 +584,18 @@ F(W)=\frac12\norm{AW-B}_F^2,\qquad L=\norm{A}_2^2.
 =0.130557844\leq0.2625.
 \end{equation}
 4,096条轨迹的实测平均为0.130583892，标准误约$4.58\times10^{-5}$，与精确期望之差为$2.60\times10^{-5}$。图\ref{fig:sgdbound}分别展示batch对噪声平台的影响、时域对收敛界的影响以及随机采样对精确期望的交叉核对。
-\begin{figure}[H]
+\begin{figure*}[!t]
   \centering
   \includegraphics[width=\textwidth]{figures/sgd_bound.png}
-  \caption{原始SGD受控实验。(a)固定步长的期望损失与batch相关噪声平台；(b)平衡步长下精确期望和理论上界随时域下降；(c)4,096条独立轨迹的采样核对。}
+  \caption{原始SGD受控实验。(a)固定步长的期望损失与batch相关噪声平台；(b)平衡步长下精确期望和理论上界随时域下降；(c)4,096条独立轨迹的采样核对。\\ Controlled SGD experiments on expected loss, theoretical bounds, and independent trajectories}
   \label{fig:sgdbound}
-\end{figure}
+\end{figure*}
 
 \subsection{三类对象的对应关系}
 表\ref{tab:evidence-map}将理论、受控实验和QA实验逐项对应。该对应不是把三者等同，而是说明每类证据能够检查哪一个环节。
-\begin{table}[htbp]
+\begin{table*}[htbp]
 \centering
-\caption{理论对象、受控实验与真实QA实验的证据边界}
+\caption{理论对象、受控实验与真实QA实验的证据边界\\ Evidence boundaries among theoretical objects, controlled experiments, and QA experiments}
 \label{tab:evidence-map}
 \small
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
@@ -594,9 +607,9 @@ F(W)=\frac12\norm{AW-B}_F^2,\qquad L=\norm{A}_2^2.
 实用Muon QA训练 & 3档调参、3个正式种子、逐步日志和逐题预测 & 不能替代数学证明，也不能仅由均值识别因果机制\\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{table*}
 
-据此，可以成立的主张包括：在明确的光滑、下有界和精确极分解假设下，式\eqref{eq:polar-bound}与式\eqref{eq:polar-rate}成立；在条件无偏和统一噪声界下，原始SGD满足加权平均界；在本次固定模型、数据和预算下，Muon平均best测试正确率高于AdamW，SGD-W明显较低。不能成立的主张包括：实际含动量、NS近似、裁剪和辅助AdamW的Muon训练已经验证同一收敛定理；验证NLL反弹违反训练目标收敛理论；训练NLL下降必然带来泛化提升。
+据此，可以成立的主张包括：在明确的光滑、下有界和精确极分解假设下，式\eqref{eq:polar-bound}与式\eqref{eq:polar-rate}成立；在条件无偏和统一噪声界下，原始SGD满足加权平均界；在本文固定模型、数据和预算下，Muon平均best测试正确率高于AdamW，SGD-W明显较低。不能成立的主张包括：实际含动量、NS近似、裁剪和辅助AdamW的Muon训练已经验证同一收敛定理；验证NLL反弹违反训练目标收敛理论；训练NLL下降必然带来泛化提升。
 
 \section{讨论}
 \subsection{Muon的平均优势与过程不稳定性}
@@ -629,7 +642,7 @@ SGD-W在与Muon相同的辅助AdamW和训练预算下明显落后。其隐藏矩
 \subsection{可执行的后续研究}
 基于上述缺口，后续工作应按“先扩大比较有效性，再隔离机制，最后扩展理论”的顺序进行。首先在不查看新测试结果的前提下预先注册更宽学习率网格和更多调参种子，检查网格上边界问题；随后增加动量SGD、无NS、不同NS步数、无裁剪和不同更新尺度等消融，并保持辅助参数一致；在多种子与多任务上重复后，再评估结论是否稳定。理论方面可针对动量与近似极方向的联合误差建立可验证界，但需要明确噪声、光滑和近似常数，而不是直接给实际系统贴上现有速率。
 
-这些后续步骤属于研究建议，本文没有执行或报告其结果。当前报告的价值在于提供一套已核验的基线、理论边界和复现材料，使后续扩展不必重新混淆选模规则或重建原始数据。
+这些后续步骤属于研究建议，本文没有执行或报告其结果。本文的价值在于提供一套已核验的基线、理论边界和复现材料，使后续扩展不必重新混淆选模规则或重建原始数据。
 
 \section{结论}
 本文围绕Muon的矩阵更新机制，完成了从几何解释、收敛证明、受控仿真到真实知识QA微调的综合分析。理论上，谱范数与核范数对偶给出精确极方向的一阶最优性，光滑性进一步导出平均核范数驻点界和$O(T^{-1/2})$速率；近似方向命题与条件无偏SGD加权界分别说明实现误差和随机噪声如何进入分析。受控二次目标实验核验了相应公式，但没有被用来冒充实际神经网络的完整收敛证明。
@@ -637,6 +650,9 @@ SGD-W在与Muon相同的辅助AdamW和训练预算下明显落后。其隐藏矩
 真实QA实验表明，在SmolLM2-135M、OpenBookQA和5轮微调预算下，Muon平均best测试正确率为51.73\%，AdamW为49.20\%，SGD-W为35.33\%。Muon具有平均优势，但并非每个种子都胜出；其更快训练拟合伴随更明显的验证NLL反弹。最终结论因此不是“Muon必然优于AdamW”，而是：矩阵正交化对应一个可证明的理想化下降方向；实际实现的收益需要在固定任务、预算和选模纪律下经验验证；理论成立、实现近似和测试泛化必须分开陈述。
 
 \newpage
+\section*{数据与代码可用性}
+本文所使用的OpenBookQA数据划分、实验配置、逐步训练日志、逐题预测、独立核验脚本、论文源文件和结果图已整理于公开仓库：\url{https://github.com/commusim/muon-openbookqa-optimization}。模型权重和训练检查点不随仓库发布；完整重训所需的模型获取、环境版本与执行顺序见附录\ref{app:reproduction}及仓库复现说明。
+
 \begin{thebibliography}{99}
 \bibitem{jordan2024muon}
 Keller Jordan. Muon: An optimizer for hidden layers in neural networks.
@@ -695,6 +711,9 @@ arXiv:2006.05988, 2020.
 \end{thebibliography}
 
 \newpage
+\clearpage
+\onecolumn
+\zihao{4-}\linespread{1.25}\selectfont
 \appendix
 \renewcommand{\thetable}{\thesection\arabic{table}}
 \renewcommand{\thefigure}{\thesection\arabic{figure}}
@@ -793,9 +812,9 @@ F(W_0)=96.60177116708599,\qquad F_*=40.634849821635406.
 
 \subsection{真实QA训练与定理假设的差距}
 \label{app:assumption-gap}
-\begin{table}[H]
+\begin{table*}[!t]
 \centering
-\caption{理想化定理与实际QA实现的逐项差距}
+\caption{理想化定理与实际QA实现的逐项差距\\ Itemized gaps between the idealized theorem and the practical QA implementation}
 \small
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
 \toprule
@@ -809,10 +828,11 @@ F(W_0)=96.60177116708599,\qquad F_*=40.634849821635406.
 已知全局$L$与$\Delta$ & 神经网络常数未认证 & 不能把QA名义学习率代入后声称上界成立\\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{table*}
 
 因此，本文没有把名义学习率、批loss或验证NLL任意代入定理右侧来制造“上界通过”的结论。若要验证真实训练，需要可认证的光滑常数、全训练风险初始间隙、全梯度驻点度量以及与算法一致的噪声和近似界；这些量当前并未全部获得。
 
+\clearpage
 \section{实现细节}
 \label{app:implementation}
 \subsection{输入、答案与梯度累积}
@@ -845,9 +865,9 @@ Answer:
 共同未微调基线在18份调参与正式训练记录中完全一致：500题验证正确率25.8\%、NLL 1.6570。该基线只用于确认共同起点，不参与模型选择，也不与微调后测试集指标混用。
 
 \subsection{运行环境与固定版本}
-\begin{table}[H]
+\begin{table*}[!t]
 \centering
-\caption{原实验环境与可复现材料}
+\caption{原实验环境与可复现材料\\ Original experimental environment and reproducibility materials}
 \label{tab:environment}
 \small
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}X}
@@ -866,15 +886,16 @@ Muon来源 & KellerJordan/Muon提交\texttt{f98f1cacc0263b04290753e32be8d498c1ef
 独立核验 & 9,000条测试预测重算；9组调参与9组正式训练日志再汇总；SGD受控实验重算\\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{table*}
 依赖文件给出兼容范围，表中版本才是原运行记录。换用其他版本不保证逐位一致；默认解释器缺少PyTorch或NumPy版本过旧时，应先切换到包内说明所指的原实验环境。
 
+\clearpage
 \section{完整实验记录}
 \subsection{九次学习率调参的逐轮结果}
 表\ref{tab:tuning-full}给出所有候选学习率。每次使用种子0训练2轮、共156步，测试集未读取。最佳轮次由两轮中较低验证NLL确定，正确率是该NLL最佳轮次上的值，而不是两轮中的最高正确率。
-\begin{table}[H]
+\begin{table*}[!t]
 \centering
-\caption{三方法学习率调参的完整验证结果}
+\caption{三方法学习率调参的完整验证结果\\ Complete validation results for learning-rate tuning of the three methods}
 \label{tab:tuning-full}
 \small
 \begin{tabular}{llccccc}
@@ -894,14 +915,14 @@ SGD-W & \textbf{0.1} & 1.3808 & \textbf{1.3800} & 2 & \textbf{1.3800} & 26.8\%\\
 SGD-W & 1.0 & 1.4226 & 1.3877 & 2 & 1.3877 & 25.0\%\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 AdamW和Muon的小学习率候选在两轮内改善有限，而各自最大候选获得明显更低验证NLL。这个现象提示网格可能尚未覆盖拐点，但也可能只是两轮调参与五轮正式训练之间的动态差异。本文不把调参曲线外推为连续学习率响应，也不根据最终测试表现反向补网格。
 
 \subsection{九组正式训练的逐种子验证诊断}
-\begin{table}[H]
+\begin{table*}[!t]
 \centering
-\caption{正式训练的逐种子验证与裁剪记录}
+\caption{正式训练的逐种子验证与裁剪记录\\ Per-seed validation and clipping records of formal training}
 \label{tab:validation-full}
 \small
 \begin{tabular}{llccccc}
@@ -921,13 +942,13 @@ SGD-W & 29 & 4 & 1.3516 & 1.3581 & 0.0065 & 100\%\\
 SGD-W & 43 & 3 & 1.3498 & 1.3516 & 0.0018 & 100\%\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 表\ref{tab:validation-full}说明正文中的平均反弹并非由单一异常种子造成：三个Muon种子均有明显反弹，三个AdamW种子也在后期上升。SGD-W三个种子的反弹较小，但最佳验证NLL整体更高，进一步说明稳定性和性能水平需要分别评价。
 
 \subsection{逐种子测试结果}
-\begin{table}[H]
+\begin{table*}[!t]
 \centering
-\caption{逐种子测试结果与预先定义的best/last口径}
+\caption{逐种子测试结果与预先定义的best/last口径\\ Per-seed test results under the predefined best/last criteria}
 \label{tab:seeds-full}
 \small
 \begin{tabular}{llcccccc}
@@ -947,13 +968,14 @@ SGD-W & 29 & 4 & 38.20\% & 1.3390 & 38.80\% & 1.3439\\
 SGD-W & 43 & 3 & 32.60\% & 1.3572 & 35.80\% & 1.3501\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 按相同种子配对，Muon相对AdamW的best正确率差分别为$52.8-49.2=+3.6$、$49.8-50.4=-0.6$和$52.6-48.0=+4.6$个百分点。该表同时保留last结果，防止只呈现有利于best均值的筛选视图。
 
+\clearpage
 \section{复现材料与核验流程}
 \label{app:reproduction}
 \subsection{代码包内容}
-配套代码包同时保留AdamW/Muon原实验、SGD-W补充实验、受控理论实验、原始配置、逐步日志和逐题预测。报告源码、结果图和独立核验脚本一并归档，ZIP内部附136项SHA256记录。代码包可以从原工作区以外的目录解压，核验脚本使用相对包结构定位数据，不依赖报告中的桌面绝对路径。代码包保持2026年12月11日的实验归档版本；本次v3.0正式报告的最新LaTeX源文件与PDF作为独立交付副本同步保存，报告改版不表示重新训练或改变实验代码。
+配套代码包同时保留AdamW/Muon原实验、SGD-W补充实验、受控理论实验、原始配置、逐步日志和逐题预测。论文源码、结果图和独立核验脚本一并归档，ZIP内部附136项SHA256记录。代码包可以从原工作区以外的目录解压，核验脚本使用相对包结构定位数据，不依赖论文中的桌面绝对路径。实验代码与结果归档保持固定，论文LaTeX源文件与PDF随公开仓库一并提供。论文编排不改变训练记录、测试成绩或实验代码。
 
 主要核验脚本包括：测试结果核验、扩充报告数据核验、SGD受控验证和报告交付核验。前者检查测试ID与逐题指标；扩充数据脚本只读取训练/验证日志，重算调参与逐轮汇总；理论脚本在CPU上运行，不调用GPU，也不改变正式模型。
 
@@ -966,7 +988,7 @@ SGD-W & 43 & 3 & 32.60\% & 1.3572 & 35.80\% & 1.3501\\
   \item \textbf{精确极方向核验：}确定性二次目标100步的单步和求和界均成立。
   \item \textbf{交付完整性：}ZIP内部哈希、跨目录路径解析、LaTeX引用和PDF逐页渲染均单独检查。
 \end{enumerate}
-这些核验证明报告数值与保留日志一致、代码具备基本可移植性，不等于重新训练了所有正式模型，也不等于证明所有软件版本均能逐位复现。
+这些核验证明论文数值与保留日志一致、代码具备基本可移植性，不等于重新训练了所有正式模型，也不等于证明所有软件版本均能逐位复现。
 
 \subsection{推荐执行顺序}
 \begin{enumerate}
@@ -976,11 +998,11 @@ SGD-W & 43 & 3 & 32.60\% & 1.3572 & 35.80\% & 1.3501\\
   \item 在补充项目中运行SGD-W控制器；其协议在测试前固定，随后生成三方法曲线与汇总。
   \item 分别运行测试结果核验脚本和扩充报告数据核验脚本。前者检查测试ID和逐题指标，后者只读取训练/验证日志。
   \item 运行CPU受控理论实验，复现17个SGD配置、精确期望递推与4,096条独立轨迹；另行检查精确极方向100步上界。理论实验与真实QA训练不得互相替代。
-  \item 使用XeLaTeX编译本报告，重新渲染PDF并检查表格、算法、图和附录交叉引用。
+  \item 使用XeLaTeX编译本文，重新渲染PDF并检查表格、算法、图和附录交叉引用。
 \end{enumerate}
 
-\subsection{公开代码入口与提交边界}
-本地交付包含可移植代码包、SHA256清单和本报告LaTeX源文件。公开仓库提供教师无需访问本机路径即可获取的实验代码、原始日志、逐题预测、结果图、报告源码与PDF；模型权重和训练检查点不随仓库发布，重新训练时需按说明另行下载。
+\subsection{公开代码入口与复现边界}
+公开复现材料包含可移植代码包、SHA256清单和本文LaTeX源文件。公开仓库提供教师无需访问本机路径即可获取的实验代码、原始日志、逐题预测、结果图、论文源码与PDF；模型权重和训练检查点不随仓库发布，重新训练时需按说明另行下载。
 
 \noindent\textbf{公开代码链接：}\url{https://github.com/commusim/muon-openbookqa-optimization}
 
