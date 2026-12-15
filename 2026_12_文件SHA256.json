@@ -151,19 +151,12 @@
     "report/figures/loss_curves.png": "4c44f3d9be64c89985533c21e67a67786027124a6d04438bac572e7ac30dbdbe",
     "report/figures/sgd_bound.png": "acb16cada70d9d3f78f4b47390f738085619ab6a02fea96a9f40f7d92f3b050f",
     "report/figures/test_comparison.png": "d4ff1fb730dcf5ea73e8054bb769251ea2322decfd0a3956da724d5267895a2f",
-    "report/main.aux": "7a662f582bba9782ea1f5f8bdad1d9e744ab184803ef3d3251498fa2c5396e3f",
-    "report/main.fdb_latexmk": "daa09d5a888dd6c5ba7ac95d4db4b0474457152f3a5083146603b1099c4d0eef",
-    "report/main.fls": "52fc3ca68be3066c115fac8faf187f1338804f2e77c46a80e136e5f9eca91bce",
-    "report/main.log": "78f3e66dd812f3e95e4575bd2773494a50551e80025fd125766be2868323c472",
-    "report/main.out": "6ecbfc0b696418e906e1b5760fec4d335d949aca80411cacedeca04ddafe2733",
     "report/main.pdf": "da561ce2ff6a856ab1066e87e3558e12a8859dce58e6054f06abbd7e0f09abba",
     "report/main.tex": "5627c2b8ee505bc64e53a996fc5881261ae341038128127775e5f827b2fa7f67",
-    "report/main.toc": "6075754f714fcbff597daf592b90791065d26f3250c7cb075f1f192841bbd588",
-    "report/main.xdv": "e7926ce6e3040bab10072cc7fd369aeb618a91255e8ef25da975cb72e69d7fbd",
-    "scripts/check_manifest.py": "5c954a8a248f2f1e3f7b9a697b8cf6bd6f70bd4fe8cf9c0b9f527d442b240067",
+    "scripts/check_manifest.py": "57db5d5ff19886255de03255f4f7bca2e0c736f808d3a0b0f7eaf1f6c9188bb5",
     "scripts/check_public_snapshot.py": "484d3a4f542e06326b9619f654a5658f36a1654b8f096d7d86c1518a631b86ed",
     "scripts/check_report.py": "e7505169e2192f687215751c72f54588dbb45503eddabdd75cc61c01be88914d",
-    "scripts/update_manifest.py": "47bf60e58c1e3640361772a4a2ef1bfc878747a3db77d0aa2477ee19fed1ff87",
+    "scripts/update_manifest.py": "6a6702fef689d5d159e3b4306143844195c0f5d9e0251391ee065dba97beda8f",
     "verify.py": "7015895fcf725abe8b663b201f7520277891566b33d1de9d6282d309793ea779"
   }
 }
