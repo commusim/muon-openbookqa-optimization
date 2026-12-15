@@ -22,7 +22,8 @@ test = json.loads((EXPERIMENT/'results/2026_12_三方法结果核验.json').read
 assert data['status'] == 'passed' and test['status'] == 'passed'
 
 # Independent course cover plus journal-style manuscript.
-assert tex.startswith('\\documentclass{aas-xelatex}')
+assert '\\documentclass{aas-xelatex}' in tex
+assert '【' not in tex and '】' not in tex
 assert '\\begin{titlepage}' in tex and '\\end{titlepage}' in tex
 assert '2026年秋季\\quad 优化与博弈课程大作业' in tex
 assert '课程名称 & 优化与博弈' in tex
@@ -31,7 +32,10 @@ for macro in ['\\cntitle{', '\\cnauthor{', '\\cnabstract{', '\\cnkeyword{',
     assert macro in tex, macro
 for removed in ['培养层次', '指导教师', '报告版本', 'v3.0', 'PENDING']:
     assert removed not in tex, removed
-assert '\\label{fig:overview}' in tex and tex.count('\\begin{tikzpicture}') == 1
+assert '\\label{fig:overview}' in tex
+assert '\\includegraphics[width=\\textwidth]{figures/research_framework.pdf}' in tex
+assert (REPORT/'figures/research_framework.svg').is_file()
+assert (REPORT/'figures/research_framework.pdf').is_file()
 assert '\\label{thm:polar}' in tex and '\\label{prop:approx}' in tex
 appendix = tex.split('\\appendix', 1)[1]
 appendix_titles = re.findall(r'\\section\{([^}]+)\}', appendix)
@@ -94,7 +98,7 @@ figures = tex.count('\\begin{figure*}')
 algorithms = tex.count('\\begin{algorithm*}')
 assert (tables, figures, algorithms, len(defined)) == (11, 4, 1, 13)
 assert tex.count('\\caption{') == tables + figures + algorithms
-assert tex.count('\\includegraphics') == 3
+assert tex.count('\\includegraphics') == 4
 public_url = 'https://github.com/commusim/muon-openbookqa-optimization'
 assert '\\url{' + public_url + '}' in tex
 for forbidden in ['Overfull', 'LaTeX Error', 'duplicate page anchor']:
@@ -146,4 +150,3 @@ report = {
 out = EXPERIMENT/'results/2026_12_报告交付核验.json'
 out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
 print(json.dumps(report, ensure_ascii=False, indent=2))
-

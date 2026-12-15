@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040">
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei","SimHei",Arial,sans-serif;fill:#17263a}
+      .title{font-size:32px;font-weight:700}.subtitle{font-size:21px;fill:#4c6075}
+      .lane-title{font-size:27px;font-weight:700;fill:#fff}.lane-sub{font-size:18px;fill:#eaf3fb}
+      .card-title{font-size:24px;font-weight:700}.body{font-size:21px}.small{font-size:18px;fill:#52667a}
+      .step{font-size:20px;font-weight:700;fill:#fff;text-anchor:middle}.center{text-anchor:middle}
+      .out-title{font-size:24px;font-weight:700}.out-body{font-size:20px}.gap-title{font-size:24px;font-weight:700;fill:#8a5712}
+    </style>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#3c6f9f"/></marker>
+    <marker id="arrowTeal" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2d8378"/></marker>
+    <marker id="arrowGray" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#6b7d8e"/></marker>
+    <marker id="arrowAmber" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b47a24"/></marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#19324d" flood-opacity="0.10"/></filter>
+  </defs>
+  <rect width="1600" height="1040" fill="#fff"/>
+
+  <!-- Research objective -->
+  <g id="research-questions">
+    <rect x="40" y="28" width="1520" height="108" rx="14" fill="#f4f7fb" stroke="#b8c7d8" stroke-width="1.6"/>
+    <rect x="40" y="28" width="12" height="108" rx="6" fill="#314f73"/>
+    <text x="76" y="65" class="small" style="font-weight:700;fill:#314f73">研究目标</text>
+    <text x="76" y="105" class="title">矩阵更新如何影响优化收敛与知识问答微调？</text>
+    <g transform="translate(965,49)">
+      <rect width="170" height="64" rx="10" fill="#e8f0f8" stroke="#9fb9d2"/><text x="85" y="27" class="card-title center" style="fill:#315f8c">算法机制</text><text x="85" y="51" class="small center">更新方向如何构造</text>
+      <rect x="190" width="170" height="64" rx="10" fill="#e8f0f8" stroke="#9fb9d2"/><text x="275" y="27" class="card-title center" style="fill:#315f8c">理论保证</text><text x="275" y="51" class="small center">何种假设下成立</text>
+      <rect x="380" width="170" height="64" rx="10" fill="#e6f3f0" stroke="#9dc9c0"/><text x="465" y="27" class="card-title center" style="fill:#23766c">实验表现</text><text x="465" y="51" class="small center">实际系统表现如何</text>
+    </g>
+    <path d="M800 136 V154 M400 154 H1200 M400 154 V172 M1200 154 V172" fill="none" stroke="#6b7d8e" stroke-width="2"/>
+    <path d="M400 158 V172" stroke="#6b7d8e" stroke-width="2" marker-end="url(#arrowGray)"/><path d="M1200 158 V172" stroke="#6b7d8e" stroke-width="2" marker-end="url(#arrowGray)"/>
+  </g>
+
+  <!-- Theory lane -->
+  <g id="theory-track">
+    <rect x="40" y="176" width="720" height="466" rx="14" fill="#f6f9fd" stroke="#9fb9d2" stroke-width="1.8"/>
+    <path d="M54 176 H746 Q760 176 760 190 V226 H40 V190 Q40 176 54 176" fill="#315f8c"/>
+    <text x="70" y="207" class="lane-title">理论路径｜精确极方向的性质与收敛分析</text>
+    <text x="725" y="206" class="lane-sub" text-anchor="end">Theory</text>
+
+    <rect x="70" y="242" width="660" height="70" rx="10" fill="#fff" stroke="#bfd0e0" filter="url(#shadow)"/>
+    <circle cx="98" cy="265" r="18" fill="#3c6f9f"/><text x="98" y="272" class="step">1</text>
+    <text x="130" y="269" class="card-title" style="fill:#315f8c">理想化更新</text>
+    <text x="130" y="298" class="body">Gₜ = ∇f(Wₜ)，Dₜ = P(Gₜ) = UVᵀ，Wₜ₊₁ = Wₜ − ηDₜ</text>
+
+    <path d="M400 313 V323" stroke="#3c6f9f" stroke-width="2.3" marker-end="url(#arrowBlue)"/>
+    <rect x="70" y="328" width="660" height="70" rx="10" fill="#fff" stroke="#bfd0e0" filter="url(#shadow)"/>
+    <circle cx="98" cy="351" r="18" fill="#3c6f9f"/><text x="98" y="358" class="step">2</text>
+    <text x="130" y="355" class="card-title" style="fill:#315f8c">几何基础与假设</text>
+    <text x="130" y="384" class="body">谱范数–核范数对偶｜目标下有界 · L-光滑 · 精确全梯度</text>
+
+    <path d="M400 399 V409" stroke="#3c6f9f" stroke-width="2.3" marker-end="url(#arrowBlue)"/>
+    <rect x="70" y="414" width="660" height="84" rx="10" fill="#fff" stroke="#bfd0e0" filter="url(#shadow)"/>
+    <circle cx="98" cy="438" r="18" fill="#3c6f9f"/><text x="98" y="445" class="step">3</text>
+    <text x="130" y="442" class="card-title" style="fill:#315f8c">收敛性推导</text>
+    <text x="130" y="470" class="body">单步下降引理 → 平均核范数驻点界 → O(T⁻¹/²)</text>
+    <text x="130" y="491" class="small">近似方向误差与条件无偏随机 SGD 作为补充分析</text>
+
+    <path d="M400 499 V509" stroke="#3c6f9f" stroke-width="2.3" marker-end="url(#arrowBlue)"/>
+    <rect x="70" y="514" width="660" height="102" rx="10" fill="#eaf2fa" stroke="#9fb9d2" filter="url(#shadow)"/>
+    <circle cx="98" cy="539" r="18" fill="#3c6f9f"/><text x="98" y="546" class="step">4</text>
+    <text x="130" y="543" class="card-title" style="fill:#315f8c">受控数值检验</text>
+    <text x="130" y="572" class="body">确定性二次目标：精确 SVD、100 步单步界与求和界</text>
+    <text x="130" y="600" class="body">随机二次目标：17 个配置、精确期望与 4,096 条轨迹</text>
+  </g>
+
+  <!-- Empirical lane -->
+  <g id="empirical-track">
+    <rect x="840" y="176" width="720" height="466" rx="14" fill="#f5fbf9" stroke="#9dc9c0" stroke-width="1.8"/>
+    <path d="M854 176 H1546 Q1560 176 1560 190 V226 H840 V190 Q840 176 854 176" fill="#23766c"/>
+    <text x="870" y="207" class="lane-title">实验路径｜统一协议下的三方法知识问答比较</text>
+    <text x="1525" y="206" class="lane-sub" text-anchor="end">Experiments</text>
+
+    <rect x="870" y="242" width="660" height="70" rx="10" fill="#fff" stroke="#bad7d1" filter="url(#shadow)"/>
+    <circle cx="898" cy="265" r="18" fill="#2d8378"/><text x="898" y="272" class="step">1</text>
+    <text x="930" y="269" class="card-title" style="fill:#23766c">数据与模型</text>
+    <text x="930" y="298" class="body">OpenBookQA（4,957 / 500 / 500）＋ SmolLM2-135M</text>
+
+    <path d="M1200 313 V323" stroke="#2d8378" stroke-width="2.3" marker-end="url(#arrowTeal)"/>
+    <rect x="870" y="328" width="660" height="70" rx="10" fill="#fff" stroke="#bad7d1" filter="url(#shadow)"/>
+    <circle cx="898" cy="351" r="18" fill="#2d8378"/><text x="898" y="358" class="step">2</text>
+    <text x="930" y="355" class="card-title" style="fill:#23766c">统一对照与参数分组</text>
+    <g transform="translate(930,367)"><rect width="132" height="24" rx="12" fill="#e8f3f0"/><text x="66" y="18" class="small center" style="fill:#23766c">AdamW</text><rect x="148" width="208" height="24" rx="12" fill="#e8f3f0"/><text x="252" y="18" class="small center" style="fill:#23766c">Muon＋辅助 AdamW</text><rect x="372" width="210" height="24" rx="12" fill="#e8f3f0"/><text x="477" y="18" class="small center" style="fill:#23766c">SGD-W＋辅助 AdamW</text></g>
+
+    <path d="M1200 399 V409" stroke="#2d8378" stroke-width="2.3" marker-end="url(#arrowTeal)"/>
+    <rect x="870" y="414" width="660" height="84" rx="10" fill="#fff" stroke="#bad7d1" filter="url(#shadow)"/>
+    <circle cx="898" cy="438" r="18" fill="#2d8378"/><text x="898" y="445" class="step">3</text>
+    <text x="930" y="442" class="card-title" style="fill:#23766c">训练、调参与检查点选择</text>
+    <text x="930" y="470" class="body">3 档学习率｜种子 17 / 29 / 43｜有效 batch 64｜5 轮</text>
+    <text x="930" y="491" class="small">仅按验证答案 NLL 选择 best；配置锁定后执行测试</text>
+
+    <path d="M1200 499 V509" stroke="#2d8378" stroke-width="2.3" marker-end="url(#arrowTeal)"/>
+    <rect x="870" y="514" width="660" height="102" rx="10" fill="#e7f3f0" stroke="#9dc9c0" filter="url(#shadow)"/>
+    <circle cx="898" cy="539" r="18" fill="#2d8378"/><text x="898" y="546" class="step">4</text>
+    <text x="930" y="543" class="card-title" style="fill:#23766c">过程诊断与独立重算</text>
+    <text x="930" y="572" class="body">训练/验证曲线 · best/last · 准确率与 NLL · 配对种子差</text>
+    <text x="930" y="600" class="body">18 份测试文件、9,000 条逐题预测与原始日志重建</text>
+  </g>
+
+  <!-- Conditional correspondence -->
+  <g id="assumption-gap">
+    <path d="M400 643 V674" stroke="#b47a24" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#arrowAmber)"/>
+    <path d="M1200 643 V674" stroke="#b47a24" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#arrowAmber)"/>
+    <rect x="40" y="680" width="1520" height="126" rx="14" fill="#fff9ef" stroke="#d7ae6c" stroke-width="1.8"/>
+    <text x="70" y="714" class="gap-title">理论—实现对应检查：公式相关，但假设与更新对象不能直接等同</text>
+    <rect x="70" y="735" width="275" height="48" rx="9" fill="#fff" stroke="#d7ae6c"/><text x="207" y="766" class="body center">Dₜ = P(∇f(Wₜ))</text>
+    <rect x="1255" y="735" width="275" height="48" rx="9" fill="#fff" stroke="#d7ae6c"/><text x="1392" y="766" class="body center">s(m,n) Qₜ</text>
+    <path d="M347 759 H385" stroke="#b47a24" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrowAmber)"/>
+    <path d="M1213 759 H1252" stroke="#b47a24" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrowAmber)"/>
+    <g transform="translate(400,735)">
+      <rect width="118" height="48" rx="9" fill="#f8e9cc"/><text x="59" y="30" class="small center" style="fill:#805314">批次噪声</text>
+      <rect x="132" width="118" height="48" rx="9" fill="#f8e9cc"/><text x="191" y="30" class="small center" style="fill:#805314">动量替换</text>
+      <rect x="264" width="118" height="48" rx="9" fill="#f8e9cc"/><text x="323" y="30" class="small center" style="fill:#805314">5 步 NS 近似</text>
+      <rect x="396" width="118" height="48" rx="9" fill="#f8e9cc"/><text x="455" y="30" class="small center" style="fill:#805314">形状缩放</text>
+      <rect x="528" width="118" height="48" rx="9" fill="#f8e9cc"/><text x="587" y="30" class="small center" style="fill:#805314">全局裁剪</text>
+      <rect x="660" width="138" height="48" rx="9" fill="#f8e9cc"/><text x="729" y="30" class="small center" style="fill:#805314">辅助 AdamW</text>
+    </g>
+  </g>
+
+  <!-- Outputs -->
+  <g id="conclusions">
+    <path d="M400 807 V838 M800 807 V838 M1200 807 V838" stroke="#6b7d8e" stroke-width="2" marker-end="url(#arrowGray)"/>
+    <rect x="40" y="845" width="480" height="148" rx="12" fill="#f4f8fc" stroke="#9fb9d2"/>
+    <rect x="40" y="845" width="480" height="8" rx="4" fill="#315f8c"/>
+    <text x="70" y="886" class="out-title" style="fill:#315f8c">① 可证明结论</text>
+    <text x="70" y="919" class="out-body">精确极方向具有一阶最优性；在明确假设下</text>
+    <text x="70" y="948" class="out-body">得到平均核范数驻点界与 O(T⁻¹/²) 速率</text>
+    <text x="70" y="977" class="small">受控实验用于检查公式，不替代真实网络证明</text>
+
+    <rect x="560" y="845" width="480" height="148" rx="12" fill="#f2faf8" stroke="#9dc9c0"/>
+    <rect x="560" y="845" width="480" height="8" rx="4" fill="#23766c"/>
+    <text x="590" y="886" class="out-title" style="fill:#23766c">② 经验观察</text>
+    <text x="590" y="919" class="out-body">Muon 取得平均优势与较早的最佳检查点</text>
+    <text x="590" y="948" class="out-body">更快训练拟合伴随更明显的验证 NLL 反弹</text>
+    <text x="590" y="977" class="small">结合配对种子差、曲线和逐题记录共同解释</text>
+
+    <rect x="1080" y="845" width="480" height="148" rx="12" fill="#f7f7f8" stroke="#bdc5ce"/>
+    <rect x="1080" y="845" width="480" height="8" rx="4" fill="#596b7d"/>
+    <text x="1110" y="886" class="out-title" style="fill:#45586b">③ 结论边界</text>
+    <text x="1110" y="919" class="out-body">不外推完整 QA 训练的收敛率或普遍优势</text>
+    <text x="1110" y="948" class="out-body">三个种子不证显著；网格上边界非全局最优</text>
+    <text x="1110" y="977" class="small">理论成立、实现近似与测试泛化分别陈述</text>
+  </g>
+
+  <!-- Legend -->
+  <g id="legend" transform="translate(45,1018)">
+    <path d="M0 0 H42" stroke="#6b7d8e" stroke-width="2" marker-end="url(#arrowGray)"/><text x="55" y="6" class="small">推导或实验流程</text>
+    <path d="M265 0 H307" stroke="#b47a24" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrowAmber)"/><text x="320" y="6" class="small">有条件的理论—实现对应</text>
+    <text x="1510" y="6" class="small" text-anchor="end">输入 → 方法 → 证据 → 结论</text>
+  </g>
+</svg>
+

@@ -28,9 +28,9 @@
 \usepackage{flushend}
 \RequirePackage{fontspec}
 \RequirePackage{xeCJK}
-\setmainfont{TeX Gyre Termes}
-\setsansfont{TeX Gyre Heros}
-\setmonofont{Latin Modern Mono}
+\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Times New Roman}}
+\IfFontExistsTF{TeX Gyre Heros}{\setsansfont{TeX Gyre Heros}}{\setsansfont{Arial}}
+\IfFontExistsTF{Latin Modern Mono}{\setmonofont{Latin Modern Mono}}{\setmonofont{Courier New}}
 \setCJKmainfont{SimSun}
 \setCJKsansfont{Microsoft YaHei}
 \setCJKmonofont{FangSong}
