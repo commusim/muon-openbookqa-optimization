@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-15T15:41:25+08:00",
+  "checked_at": "2026-12-26T13:23:24+08:00",
   "status": "passed",
   "document_type": "deidentified_acta_automatica_sinica_style_course_manuscript",
   "independent_course_cover": true,
   "deidentified_public_version": true,
   "journal_body_starts_on_physical_page": 2,
-  "pdf_pages": 22,
-  "tables": 11,
+  "pdf_pages": 21,
+  "tables": 12,
   "figures": 4,
   "algorithms": 1,
   "appendix_sections": 4,
@@ -43,5 +43,5 @@
   "external_blockers": [
     "Upload to Canvas and save the submission receipt"
   ],
-  "note": "This checks the local journal-style course manuscript, not journal or Canvas submission."
+  "note": "This checks the de-identified public journal-style course manuscript, not journal or Canvas submission."
 }

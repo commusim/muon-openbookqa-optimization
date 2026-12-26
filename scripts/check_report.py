@@ -96,7 +96,7 @@ assert used == defined, {'undefined': sorted(used-defined), 'unused': sorted(def
 tables = tex.count('\\begin{table*}')
 figures = tex.count('\\begin{figure*}')
 algorithms = tex.count('\\begin{algorithm*}')
-assert (tables, figures, algorithms, len(defined)) == (11, 4, 1, 13)
+assert (tables, figures, algorithms, len(defined)) == (12, 4, 1, 13)
 assert tex.count('\\caption{') == tables + figures + algorithms
 assert tex.count('\\includegraphics') == 4
 public_url = 'https://github.com/commusim/muon-openbookqa-optimization'
@@ -106,13 +106,19 @@ for forbidden in ['Overfull', 'LaTeX Error', 'duplicate page anchor']:
 assert 'undefined references' not in log.lower()
 reader = PdfReader(str(pdf_path))
 pages = len(reader.pages)
-assert pages == 22 and 20 <= pages <= 30
+assert 20 <= pages <= 30
 page_texts = [p.extract_text() or '' for p in reader.pages]
 pdf_text = '\n'.join(page_texts)
 assert '??' not in pdf_text
 assert '优化与博弈课程大作业' in page_texts[0] and '课程名称' in page_texts[0]
 assert '摘 要' in page_texts[1] and 'Abstract' in page_texts[1] and 'Key words' in page_texts[1]
 assert '匿名作者' in tex and 'Anonymous Author' in tex
+assert '\\subsection{报告结构}' in tex
+assert '\\subsection{本文工作与论文结构}' not in tex
+assert '\\label{tab:repo-map}' in tex
+for phrase in ['需要强调', '总体而言', '首先', '其次']:
+    assert phrase not in tex, phrase
+assert tex.count('本文') <= 4
 assert '去标识化课程研究报告' in page_texts[0]
 assert (REPORT/'contact_sheet.png').is_file()
 
@@ -145,7 +151,7 @@ report = {
     'public_code_link_embedded': True,
     'submission_ready': False,
     'external_blockers': ['Upload to Canvas and save the submission receipt'],
-    'note': 'This checks the local journal-style course manuscript, not journal or Canvas submission.'
+    'note': 'This checks the de-identified public journal-style course manuscript, not journal or Canvas submission.'
 }
 out = EXPERIMENT/'results/2026_12_报告交付核验.json'
 out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')

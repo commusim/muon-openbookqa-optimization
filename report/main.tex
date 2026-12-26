@@ -13,9 +13,7 @@
 \usepackage{fontspec}
 \usepackage{algorithm,algpseudocode}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black,
-  pdftitle={Matrix Updates and Convergence Analysis for Muon},
-  pdfauthor={Anonymous Author},pdfsubject={De-identified course research report}}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black}
 \setlength{\emergencystretch}{2em}
 \captionsetup{font=small,labelfont=bf,labelsep=quad,skip=3pt,justification=centering,singlelinecheck=false}
 \renewcommand{\arraystretch}{1.18}
@@ -77,39 +75,39 @@
 
 \cntitle{Muon优化器的矩阵更新、收敛分析与知识问答实验}
 \cnauthor{\AuthorName}
-\cnabstract{研究Muon矩阵更新的几何解释、收敛性质及知识问答表现。在目标下有界、梯度Lipschitz和全梯度精确极方向条件下，证明平均梯度核范数驻点界，平衡步长对应$O(T^{-1/2})$速率。统一比较SmolLM2-135M在OpenBookQA上的AdamW、Muon与SGD-W微调，最佳检查点仅由验证答案NLL选取，测试准确率分别为49.20\%、51.73\%和35.33\%。Muon平均领先AdamW 2.53个百分点，但三个种子的配对结果未证显著优势，并有更大的验证NLL反弹。结论限于当前网格、小模型和短训练预算，不将理想化定理直接外推至实际训练。}
+\cnabstract{Muon在隐藏层矩阵上对动量方向作正交化近似。本文从谱范数约束下的最速下降解释这一更新，并在目标下有界、梯度Lipschitz和全梯度精确极方向条件下证明平均梯度核范数驻点界；平衡步长给出$O(T^{-1/2})$速率。实验在OpenBookQA上对SmolLM2-135M进行全参数微调，比较AdamW、Muon和SGD-W。检查点仅按验证答案NLL选取，三者的best测试准确率分别为49.20\%、51.73\%和35.33\%。Muon平均比AdamW高2.53个百分点，但三个配对种子的结果并不一致，且Muon的验证NLL反弹更大。上述结论对应本文的学习率网格、模型规模和训练预算；理想化定理不直接覆盖含动量、裁剪、有限步Newton--Schulz和辅助AdamW的实际训练。}
 \cnkeyword{Muon，矩阵优化，极分解，收敛分析，知识问答}
 \entitle{Matrix Updates, Convergence Analysis, and Knowledge Question Answering Experiments for the Muon Optimizer}
 \enauthor{\AuthorNameEn}
-\enabstract{This paper studies the geometry, convergence properties, and knowledge question answering performance of Muon matrix updates. Under a lower-bounded objective, an $L$-Lipschitz Frobenius gradient, and full-gradient exact polar updates, an average gradient nuclear-norm stationarity bound is proved, with a balanced step size yielding an $O(T^{-1/2})$ rate. AdamW, Muon, and SGD-W are compared through full fine-tuning of SmolLM2-135M on OpenBookQA, with best checkpoints selected only by validation answer negative log-likelihood. Their best test accuracies are 49.20\%, 51.73\%, and 35.33\%, respectively. Muon exceeds AdamW by 2.53 percentage points on average, but three paired seeds do not establish statistical significance, and Muon exhibits a larger validation-NLL rebound. The conclusions are limited to the current learning-rate grids, small model, and short training budget. The idealized theorem is not directly extended to practical training with momentum, clipping, finite-step Newton--Schulz, and auxiliary AdamW.}
+\enabstract{This report examines Muon's orthogonalized momentum update for hidden-layer matrices. The update is interpreted through steepest descent under a spectral-norm constraint. Under a lower-bounded objective, an $L$-Lipschitz Frobenius gradient, and full-gradient exact polar updates, an average gradient nuclear-norm stationarity bound is established, and a balanced step size gives an $O(T^{-1/2})$ rate. AdamW, Muon, and SGD-W are compared by fully fine-tuning SmolLM2-135M on OpenBookQA. Checkpoints are selected only by validation answer negative log-likelihood, yielding best test accuracies of 49.20\%, 51.73\%, and 35.33\%, respectively. Muon is 2.53 percentage points above AdamW on average, but the three paired seeds are not consistent and Muon shows a larger validation-NLL rebound. These findings are tied to the learning-rate grids, model scale, and training budget used here; the idealized theorem does not directly cover practical training with momentum, clipping, finite-step Newton--Schulz, and auxiliary AdamW.}
 \enkeyword{Muon, matrix optimization, polar decomposition, convergence analysis, knowledge question answering}
 \maketitle
 \pagestyle{aasheadings}
 
 \section{引言}
 \subsection{研究背景与问题动机}
-传统的模型训练是一个典型的优化过程：在模型结构和训练数据给定后，通过反复调整参数，使模型预测与监督信号之间的差异逐步减小。给定训练集$\mathcal D=\{(x_i,y_i)\}_{i=1}^{N}$，神经网络监督学习通常表述为经验风险最小化
+模型训练可表述为经验风险最小化。给定训练集$\mathcal D=\{(x_i,y_i)\}_{i=1}^{N}$，监督学习求解
 \begin{equation}
 \min_{\theta\in\R^p}\quad F(\theta)=\frac1N\sum_{i=1}^{N}\ell(\theta;x_i,y_i).
 \label{eq:erm}
 \end{equation}
-随着训练样本规模和模型参数量增大，完整梯度通常不再作为每次参数更新的直接计算对象。若在每一步更新前遍历全部样本，就需要重复读取整个数据集，并对所有样本依次执行前向传播和反向传播，其计算量、存储访问量和通信开销往往难以接受；单次全量计算耗时过长也会降低参数更新频率。因此，实际训练通常选取一个小批次样本，以批次梯度近似完整梯度，再结合历史状态确定更新方向和步长。此时，优化算法不仅要在有限计算预算下近似求解式\eqref{eq:erm}，还要处理抽样噪声、参数尺度差异和病态曲率。Bottou等对随机优化、噪声控制与二阶近似之间的关系作了系统论述\cite{bottou2018optimization}。
+每一步都遍历训练集，需要对全部样本执行一次前向和反向传播，计算与数据访问开销随样本数增长。大规模训练因而以小批量梯度近似完整梯度，并结合历史状态确定更新方向和步长。优化器面对的不只是随机抽样噪声，还包括参数尺度差异和病态曲率带来的步长选择问题。随机优化中的噪声、步长与二阶近似之间的关系见Bottou等的综述\cite{bottou2018optimization}。
 
-SGD直接沿随机梯度更新，形式简单且理论分析清晰；AdamW通过逐坐标的一阶矩、二阶矩估计以及解耦权重衰减，改善不同坐标之间的尺度适应性\cite{kingma2015adam,loshchilov2019adamw}。不过，Transformer中的许多可训练参数天然具有矩阵结构。将矩阵展开为向量后，逐坐标更新虽然仍可计算，却不直接反映奇异值与奇异向量的整体结构。当不同奇异方向上的更新幅度相差较大时，有限训练预算可能主要作用于少数方向。因此，矩阵优化的一个重要问题是更新幅度在各奇异方向之间如何分配。
+SGD沿随机梯度方向更新。AdamW维护逐坐标一阶矩和二阶矩，并将权重衰减与梯度步骤解耦，因而能够适应不同坐标的尺度\cite{kingma2015adam,loshchilov2019adamw}。Transformer的隐藏层参数通常以矩阵形式存在；将矩阵展开为向量后，逐坐标更新仍可执行，但不会显式区分各奇异方向。当梯度矩阵的奇异值差异较大时，少数方向可能主导参数变化。矩阵更新由此引出一个具体问题：如何在各奇异方向之间分配更新幅度。
 
-Muon对隐藏层矩阵的动量方向进行正交化型变换，使非零奇异方向具有较为均衡的更新尺度，再结合形状缩放和解耦权重衰减得到实际更新\cite{jordan2024muon,liu2025muonscalable}。从数学上看，这一操作与矩阵极分解以及谱范数约束下的最速下降密切相关。本文据此分析精确极分解方向的收敛性质，并通过真实任务实验考察实用实现的表现。矩阵正交化是否有助于泛化，仍取决于模型、数据和训练预算，不能仅凭其几何性质预先断定。
+Muon对隐藏层矩阵的动量方向作正交化近似，使非零奇异方向具有较为均衡的更新尺度，再结合形状缩放和解耦权重衰减得到实际更新\cite{jordan2024muon,liu2025muonscalable}。这一变换与矩阵极分解以及谱范数约束下的最速下降相联系。下文先分析精确极方向的收敛性质，再在真实任务中比较实用实现。正交化是否改善泛化，不能由几何性质直接推出，仍需由任务实验判断。
 
 \subsection{研究问题与技术路线}
-围绕算法机制、理论性质和实验表现，本文重点研究以下三个问题。
+报告围绕更新机制、理论保证和任务表现回答三个问题。
 \begin{enumerate}
-  \item \textbf{算法问题：}Muon怎样将普通批次梯度或动量转换为矩阵更新，其与精确极分解方向有何区别？
-  \item \textbf{理论问题：}在哪些可陈述、可检查的假设下，精确极分解更新具有下降不等式和非凸驻点保证？随机噪声和近似方向会带来什么额外项？
-  \item \textbf{实验问题：}在相同模型、数据、训练轮数和调参预算下，Muon、AdamW与零动量SGD-W在知识问答微调中的训练拟合、验证选择和最终测试表现有何差异？
+  \item Muon如何由矩阵极分解和谱范数最速下降得到解释？实际实现与理想化更新相差哪些环节？
+  \item 在明确假设下，精确极方向更新能够得到怎样的驻点界？随机噪声和方向近似会引入哪些误差项？
+  \item 在相同模型、数据、训练轮数和调参预算下，AdamW、Muon与零动量SGD-W的拟合、验证和测试表现有何差异？
 \end{enumerate}
 
-上述问题分别通过算法定义与代码核验、数学证明与受控仿真、真实QA训练结果加以研究。三类材料相互补充，但适用范围不同：算法公式说明实际实现的计算过程，收敛定理刻画理想化更新在特定假设下的性质，QA实验则反映固定模型与训练协议下的经验表现。受控实验满足理论上界，并不意味着真实网络已经满足定理假设；测试正确率的差异也需要结合训练配置和种子间变化进行解释。
+算法定义给出实际计算过程，数学证明刻画理想化更新，受控实验检查推导中的不等式，QA实验报告固定训练协议下的经验表现。四类材料回答的问题不同：满足理论上界不等于真实网络满足定理假设，测试正确率的差异也要结合训练配置和种子间变化解释。
 
-图\ref{fig:overview}展示了本文的研究思路。理论分析从矩阵极分解和谱范数最速下降出发，推导收敛结论并利用受控数值实验检查相关公式；实验部分在统一的数据、模型和训练预算下比较三种优化方法，通过验证集选模和测试集重算评价实际表现。图中部进一步列出理想化更新与实际Muon之间的主要差异。实线表示推导或实验流程，虚线表示需要额外假设支持的理论—实现对应，两条路径最终在结论的适用范围上进行对照。
+图\ref{fig:overview}将报告内容分为理论与实验两条路径。理论路径从极分解和光滑性假设出发，经收敛推导和二次目标检验得到可证明结论；实验路径在统一模型、数据和训练协议下比较三种方法，以验证答案NLL选模，并对测试预测和原始日志独立重算。两条路径在证据边界处对照：定理说明可证明什么，受控实验检查公式，QA实验只报告所用实现下的经验表现。
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/research_framework.pdf}
@@ -117,16 +115,8 @@ Muon对隐藏层矩阵的动量方向进行正交化型变换，使非零奇异�
 \label{fig:overview}
 \end{figure*}
 
-\subsection{本文工作与论文结构}
-本文围绕既有Muon方法开展理论分析、数值验证和知识问答实验，不涉及新优化器的提出。主要工作包括：
-\begin{itemize}
-  \item 从坐标自适应、张量预条件和谱范数最速下降三个视角定位Muon，并明确外部大规模训练结果与本文小模型证据的分工；
-  \item 给出精确极分解方向的性质、下降引理、平均核范数驻点界和相应证明，并讨论秩项、步长和驻点度量的含义；
-  \item 推导近似方向的单步误差项，给出条件无偏随机SGD的变步长加权界，并以可精确递推期望的二次目标进行数值核验；
-  \item 在SmolLM2-135M与OpenBookQA上完成AdamW、Muon和SGD-W的三方法对照，保留调参、逐步日志、逐题预测和独立重算记录；
-  \item 区分理论结论、实验观察及其适用范围，为结果解释和后续复现提供依据。
-\end{itemize}
-本文第2节回顾相关优化方法，第3节介绍Muon算法及其数学对象，第4节给出收敛性结果与证明，第5节和第6节分别说明实验方法与结果，第7节讨论理论结果和数值实验的联系，第8节分析研究局限，第9节总结全文。补充推导、实现细节、逐种子记录和复现流程列入附录。
+\subsection{报告结构}
+第2节回顾随机梯度、坐标自适应和张量预条件方法，并说明Muon与范数最速下降的联系。第3节定义矩阵范数、精确极方向和实用Muon更新，第4节给出驻点界、近似方向误差和条件无偏SGD结果。第5节和第6节分别说明实验协议与结果，第7节用受控实验检查理论公式，第8节讨论QA实验与理论结果的关系及研究局限。补充推导、实现细节、逐种子记录和复现流程列入附录。
 
 \section{相关工作}
 \subsection{随机梯度与坐标自适应方法}
@@ -147,38 +137,38 @@ v_t&=\beta_2v_{t-1}+(1-\beta_2)g_t^{\odot2},\\
 \end{aligned}
 \label{eq:adamw}
 \end{equation}
-式中的平方、除法和平方根均按元素执行。AdamW以较低的存储和计算开销实现坐标尺度适应，但逐坐标矩估计并不显式描述矩阵奇异向量之间的耦合。本文将AdamW作为主要实用基线，用于比较坐标自适应更新与矩阵结构化更新在同一任务上的表现。
+式中的平方、除法和平方根均按元素执行。AdamW以较低的存储和计算开销实现坐标尺度适应，但逐坐标矩估计不显式描述矩阵奇异向量之间的耦合。实验以AdamW为主要基线，比较坐标自适应更新与矩阵结构化更新在同一任务上的表现。
 
 \subsection{张量预条件与结构化更新}
 Shampoo针对张量的不同维度维护预条件矩阵，并利用结构化矩阵运算构造更新方向\cite{gupta2018shampoo}。与逐坐标二阶矩相比，这类方法显式利用参数张量的行列结构，同时也引入预条件器构造、求逆或特征分解等额外计算。SOAP进一步将Shampoo的预条件特征基与Adam式二阶矩更新结合，在缓慢变化的旋转坐标系中执行自适应更新\cite{vyas2024soap}，表明矩阵结构与坐标自适应可以在同一优化器中结合。
 
-Muon也利用参数矩阵的结构，但其直接操作是对动量矩阵进行正交化近似，并非复现Shampoo或SOAP的预条件公式。将这些方法置于结构化更新的研究脉络中，有助于比较其设计动机；它们的具体更新方向、计算开销和收敛理论仍需分别分析。表\ref{tab:related}概括了本文涉及的方法及其在比较中的作用。
+Muon同样利用参数矩阵的结构，但操作对象是动量矩阵，而不是Shampoo或SOAP的预条件器。三者的更新方向、计算开销和理论性质并不相同。表\ref{tab:related}概括了报告涉及的方法及其在比较中的作用。
 \begin{table*}[htbp]
 \centering
-\caption{相关优化方法的结构与本文讨论边界\\ Structures of related optimization methods and their discussion boundaries}
+\caption{相关优化方法的结构与报告讨论边界\\ Structures of related optimization methods and their discussion boundaries}
 \label{tab:related}
 \small
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{6.0cm}>{\raggedright\arraybackslash}X}
 \toprule
-方法 & 更新结构及核心思想 & 与本文的关系\\
+方法 & 更新结构及核心思想 & 与本报告的关系\\
 \midrule
 SGD & 直接沿随机梯度或其动量方向更新 & 提供基础理论与零动量SGD-W对照\\
 AdamW & 逐坐标矩估计、偏置校正与解耦衰减 & 主要实用基线；不执行矩阵正交化\\
 Shampoo & 对张量各维度维护结构化预条件器 & 属于张量预条件路线，不等同于Muon\\
 SOAP & 在Shampoo特征基中执行Adam式更新 & 说明矩阵结构与坐标自适应可以组合\\
-Muon & 对隐藏矩阵动量作Newton--Schulz正交化近似，再配合形状缩放和解耦衰减 & 本文主线；实际实现只近似精确极方向\\
+Muon & 对隐藏矩阵动量作Newton--Schulz正交化近似，再配合形状缩放和解耦衰减 & 报告主线；实际实现只近似精确极方向\\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
 \subsection{Muon与范数最速下降视角}
-Bernstein和Newhouse将多类优化器重新解释为不同范数下的最速下降，并主张根据张量在网络中的作用选择几何度量\cite{bernstein2024oldoptimizer}。在这一视角下，更新方向不仅由目标函数决定，也由对参数步长的几何约束决定。Li和Hong进一步将Muon与谱范数约束下的专门最速下降方法联系起来，并分析其不同版本\cite{li2025muonnote}。本文第3--4节采用谱范数--核范数对偶重建精确方向的数学性质，属于这一研究脉络下的自包含说明。
+Bernstein和Newhouse将多类优化器重新解释为不同范数下的最速下降，并主张根据张量在网络中的作用选择几何度量\cite{bernstein2024oldoptimizer}。在这一视角下，更新方向不仅由目标函数决定，也由对参数步长的几何约束决定。Li和Hong进一步将Muon与谱范数约束下的专门最速下降方法联系起来，并分析其不同版本\cite{li2025muonnote}。第3--4节据此采用谱范数--核范数对偶说明精确方向的数学性质。
 
-在大规模训练方面，Liu等将权重衰减和逐参数更新尺度视为扩展Muon的两项关键技术，在计算最优缩放律实验中报告了约$2\times$计算效率，并据此训练Moonlight模型\cite{liu2025muonscalable}。这一结果对应原文特定的模型、数据、分布式实现和预训练预算。本文仅采用其中的权重衰减与形状缩放设计，考察Muon在135M模型短程QA微调中的表现，不将外部文献的效率数值作为本实验的结论。
+在大规模训练方面，Liu等将权重衰减和逐参数更新尺度视为扩展Muon的两项关键技术，在计算最优缩放律实验中报告了约$2\times$计算效率，并据此训练Moonlight模型\cite{liu2025muonscalable}。这一结果对应原文特定的模型、数据、分布式实现和预训练预算。本实验只沿用其中的权重衰减与形状缩放设计，考察Muon在135M模型短程QA微调中的表现；外部文献的效率数值不作为本实验结论。
 
 \section{问题设定与Muon算法}
 \subsection{符号、矩阵范数与更新几何}
-本文用$G\in\R^{m\times n}$表示矩阵梯度或动量方向，$W$表示对应参数矩阵。Frobenius范数$\norm{G}_F$对应向量展开后的欧氏范数；谱范数$\norm{G}_2$是最大奇异值；核范数$\norm{G}_*$是全部奇异值之和。对秩为$r$的矩阵，有
+记$G\in\R^{m\times n}$为矩阵梯度或动量方向，$W$表示对应参数矩阵。Frobenius范数$\norm{G}_F$对应向量展开后的欧氏范数；谱范数$\norm{G}_2$是最大奇异值；核范数$\norm{G}_*$是全部奇异值之和。对秩为$r$的矩阵，有
 \begin{equation}
 \begin{aligned}
 \norm{G}_2&\leq\norm{G}_F\leq\norm{G}_*\leq\sqrt r\,\norm{G}_F,\\
@@ -186,12 +176,12 @@ r&\leq d:=\min(m,n).
 \end{aligned}
 \label{eq:norm-chain}
 \end{equation}
-这些范数分别刻画最大奇异方向强度、矩阵元素的总体能量和全部奇异值之和，在后续分析中具有不同作用。在Frobenius内积$\inner{A}{B}=\operatorname{tr}(A^\top B)$下，谱范数与核范数互为对偶：
+这些范数分别刻画最大奇异方向强度、矩阵元素的总体能量和全部奇异值之和。在Frobenius内积$\inner{A}{B}=\operatorname{tr}(A^\top B)$下，谱范数与核范数互为对偶：
 \begin{equation}
 \inner{G}{D}\leq\norm{G}_*\norm{D}_2.
 \label{eq:dual-inequality}
 \end{equation}
-由式\eqref{eq:dual-inequality}可以建立谱范数约束下一阶下降方向与核范数梯度度量之间的联系，这是后续收敛分析的基础。
+式\eqref{eq:dual-inequality}将谱范数约束下的一阶下降方向与核范数梯度度量联系起来。
 
 \subsection{精确极分解方向}
 \begin{definition}[精确极分解方向]
@@ -211,12 +201,12 @@ r&\leq d:=\min(m,n).
 \end{equation}
 其证明由奇异值分解直接展开，详见附录\ref{app:polar-proof}。直观上，$\Polar(G)$保留左右奇异向量所张成的方向结构，却把所有非零奇异值统一为1。因此，它不是对原梯度作简单全局归一化，而是改变不同奇异方向之间的相对尺度。
 
-由对偶不等式可知，在约束$\norm{D}_2\leq1$下，$D=\Polar(G)$使$\inner{G}{D}$达到$\norm{G}_*$。若更新采用$W_{t+1}=W_t-\eta D_t$，这等价于最大化一阶负向变化。需要强调的是，最大一阶下降并不自动意味着有限步长下的实际loss每次下降，因为二阶项仍依赖$\eta$、$L$和方向秩。
+由对偶不等式可知，在约束$\norm{D}_2\leq1$下，$D=\Polar(G)$使$\inner{G}{D}$达到$\norm{G}_*$。若更新采用$W_{t+1}=W_t-\eta D_t$，这等价于最大化一阶负向变化。最大一阶下降不保证有限步长下loss逐步下降，二阶项仍取决于$\eta$、$L$和方向秩。
 
 \subsection{实用Muon更新}
-本文实验采用Keller Jordan的Muon实现快照\texttt{f98f1cacc0263b04290753e32be8d498c1efc806}\cite{jordan2024muon}。对于隐藏层矩阵$W$，计算过程包括动量累积、Nesterov式组合、有限步Newton--Schulz变换、形状缩放和解耦衰减，具体步骤见算法\ref{alg:muon}。
+实验使用Keller Jordan的Muon实现快照\texttt{f98f1cacc0263b04290753e32be8d498c1efc806}\cite{jordan2024muon}。对于隐藏层矩阵$W$，计算过程包括动量累积、Nesterov式组合、有限步Newton--Schulz变换、形状缩放和解耦衰减，具体步骤见算法\ref{alg:muon}。
 \begin{algorithm*}[htbp]
-\caption{本文QA实验中的Muon隐藏矩阵更新\\ Muon hidden-matrix update in the QA experiments}
+\caption{QA实验中的Muon隐藏矩阵更新\\ Muon hidden-matrix update in the QA experiments}
 \label{alg:muon}
 \begin{algorithmic}[1]
 \Require 参数$W$，批次矩阵梯度$G_t$，动量系数$\beta$，步长$\eta_t$，衰减系数$\lambda$
@@ -242,7 +232,7 @@ Q_t&\approx\Polar(H_t),
 \end{aligned}
 \label{eq:muon-practical}
 \end{equation}
-式\eqref{eq:muon-practical}与理想化更新$W_{t+1}=W_t-\eta_t\Polar(\nabla f(W_t))$存在明确差别。后续理论分析只针对严格满足相应假设的更新对象，不将精确极方向的结论直接等同于有限步近似的实际算法。
+式\eqref{eq:muon-practical}是实验采用的实用更新，理想化更新则写作$W_{t+1}=W_t-\eta_t\Polar(\nabla f(W_t))$。理论部分只分析后者，不把有限步近似视为精确极方向。
 
 \subsection{三方法参数分组与对照含义}
 为突出隐藏矩阵更新方式的影响，三种方法按照表\ref{tab:groups}划分参数组。
@@ -262,12 +252,12 @@ SGD-W & 零动量SGD＋解耦衰减 & 与Muon相同的辅助AdamW\\
 \end{tabularx}
 \end{table*}
 
-Muon与SGD-W在非隐藏矩阵参数上使用相同的辅助AdamW，以减少参数分组带来的额外差异；AdamW则作为全模型逐坐标更新的常用基线。输入嵌入与输出嵌入共享参数时只保留一份，避免重复加入不同优化器组。因此，本文的SGD-W指隐藏矩阵采用零动量SGD、其余参数采用辅助AdamW的实现，Muon实验也包含非矩阵参数的辅助更新。实验结论均针对这些具体参数分组而言。
+Muon与SGD-W在非隐藏矩阵参数上使用相同的辅助AdamW；AdamW作为全模型逐坐标更新的基线。输入嵌入与输出嵌入共享参数时只保留一份，避免重复加入优化器组。报告中的SGD-W特指隐藏矩阵采用零动量SGD、其余参数采用辅助AdamW的实现，Muon实验同样包含非矩阵参数的辅助更新。三方法比较均以表\ref{tab:groups}中的参数分组为准。
 
 \section{收敛性结果与证明}
 \label{sec:convergence}
 \subsection{分析对象与基本假设}
-已有工作从谱范数最速下降的角度分析Muon\cite{li2025muonnote}。本节围绕本文受控实验所使用的理想化对象重建相关结果，首先考虑确定性精确极方向更新
+已有工作从谱范数最速下降的角度分析Muon\cite{li2025muonnote}。下面考虑确定性精确极方向更新
 \begin{equation}
 D_t=\Polar(\nabla f(W_t)),\qquad W_{t+1}=W_t-\eta D_t.
 \label{eq:polar-update}
@@ -285,7 +275,7 @@ D_t=\Polar(\nabla f(W_t)),\qquad W_{t+1}=W_t-\eta D_t.
 \label{ass:exact}
 每一步能够计算完整梯度$\nabla f(W_t)$及其精确极分解方向，不使用动量、随机批次、有限步NS近似或梯度裁剪。
 \end{assumption}
-假设\ref{ass:exact}用于隔离极分解方向本身的几何性质，是理论分析所需的理想化条件，并不描述真实QA训练过程。
+假设\ref{ass:exact}将分析对象限定为极分解方向本身；真实QA训练不满足这一条件。
 
 \subsection{精确极分解的平均驻点界}
 \begin{lemma}[单步二次上界]
@@ -353,17 +343,10 @@ f(W_{t+1})\leq f(W_t)-\eta\inner{G_t}{D_t}+\frac{L\eta^2}{2}\norm{D_t}_F^2.
 平均核范数不超过$\varepsilon$意味着至少一个迭代点的核范数不超过$\varepsilon$。再由式\eqref{eq:norm-chain}中的$\norm{G}_F\leq\norm{G}_*$即得。
 \end{proof}
 
-\subsection{定理的含义与适用范围}
-定理\ref{thm:polar}包含两个相互竞争的量。第一项$\Delta/(\eta T)$反映初始次优间隙随迭代的摊销，较大步长有利于减小该项；第二项$Ld\eta/2$来自非线性二阶误差，较大步长会放大该项。最优步长平衡两者，得到$O(T^{-1/2})$的平均驻点速率。维度因子$d$来自$\norm{D_t}_F^2=\rank(D_t)\leq d$，因此保留秩项的引理\ref{lem:one-step}通常比直接使用维度上界更细。
+\subsection{定理的结论与边界}
+定理\ref{thm:polar}右端包含两个相互竞争的量。第一项$\Delta/(\eta T)$是初始次优间隙随迭代的摊销，较大步长有利于减小该项；第二项$Ld\eta/2$来自非线性二阶误差，较大步长会放大该项。最优步长平衡两者，得到$O(T^{-1/2})$的平均驻点速率。维度因子$d$来自$\norm{D_t}_F^2=\rank(D_t)\leq d$，保留秩项的引理\ref{lem:one-step}通常比直接使用维度上界更细。
 
-该结果属于非凸优化中的最坏情形驻点分析，其含义和适用范围如下：
-\begin{itemize}
-  \item 它控制的是历史迭代的平均核范数，并由此保证至少一个点较小，不保证最后一个迭代点单调接近驻点；
-  \item 它不等价于全局最优保证，也不要求$f$为凸函数；
-  \item 单步不等式含有正的二阶项，所以不能据此声称任意步长下loss每步下降；
-  \item 最优步长依赖通常未知的$L$、$\Delta$和预设时域$T$，主要用于阶分析，不是现成调参公式；
-  \item 真实神经网络是否在与训练相关的全域或轨迹邻域满足统一$L$，需要额外证据，不能由定理本身假定。
-\end{itemize}
+该定理给出非凸目标上的最坏情形平均驻点界：它保证历史迭代中至少一个点的梯度核范数较小，但不保证末次迭代单调接近驻点，也不构成全局最优保证。单步不等式含有正的二阶项，因而任意步长下loss未必逐步下降。最优步长依赖通常未知的$L$、$\Delta$和预设时域$T$，主要用于阶分析。真实神经网络是否在训练相关区域满足统一$L$，仍需单独验证。
 
 \subsection{近似方向的单步误差}
 实用算法使用$Q_t$近似极方向。为了单独观察方向近似的影响，先考虑$Q_t$直接近似当前全梯度的极方向$\Polar(G_t)$，而不加入动量偏差。
@@ -389,7 +372,7 @@ f(W_{t+1})\leq{}& f(W_t)-\eta\norm{G_t}_*\\
 \]
 同时$\norm{Q_t}_F^2\leq2\norm{P_t}_F^2+2\norm{Q_t-P_t}_F^2\leq2d+2\varepsilon_t^2$。将两式代入光滑性二次上界即得式\eqref{eq:approx-one-step}。
 \end{proof}
-命题\ref{prop:approx}表明，方向误差通过$\eta\norm{G_t}_F\varepsilon_t$削弱一阶下降项，并进入二阶误差项。若要对完整时域求和，还需控制所有$t$上的$\varepsilon_t$。此外，实用Muon使用动量矩阵$H_t$而非当前全梯度$G_t$；即使$Q_t$充分接近$\Polar(H_t)$，也仍需分析$\Polar(H_t)$与$\Polar(G_t)$之间的差异。由于本文尚未获得覆盖整个模型和全部训练步的统一误差界，式\eqref{eq:polar-rate}不被表述为实际五步NS实现的收敛率。
+命题\ref{prop:approx}给出了方向误差的单步代价：$\eta\norm{G_t}_F\varepsilon_t$削弱一阶下降项，$\varepsilon_t$同时进入二阶误差项。完整时域的结论还要求控制所有$t$上的$\varepsilon_t$。实用Muon的输入是动量矩阵$H_t$而非当前全梯度$G_t$；即使$Q_t$接近$\Polar(H_t)$，仍需分析$\Polar(H_t)$与$\Polar(G_t)$之间的差异。因此，式\eqref{eq:polar-rate}只对应理想化更新，不作为五步NS实现的收敛率。
 
 \subsection{条件无偏随机SGD的辅助结果}
 非凸随机优化通常以梯度范数度量近似驻点\cite{ghadimi2013stochastic,bottou2018optimization}。为给后文的受控随机实验提供理论依据，考虑原始更新$\theta_{t+1}=\theta_t-\eta_tg_t$，其中
@@ -408,18 +391,18 @@ g_t&=\nabla F(\theta_t)+\xi_t,\\
 \frac{2\Delta+\frac{L\sigma^2}{b}\sum_t\eta_t^2}{\sum_t\eta_t}.
 \label{eq:sgd-bound}
 \end{equation}
-完整推导见附录\ref{app:sgd-proof}。式\eqref{eq:sgd-bound}左端为加权平均梯度平方范数，与训练损失、验证损失和测试正确率均不相同。权重衰减、动量、自适应缩放、随机重排和裁剪需要额外的理论处理，因此该式仅用于原始SGD的受控理论实验，不能直接代入实际QA日志判断上界是否成立。
+完整推导见附录\ref{app:sgd-proof}。式\eqref{eq:sgd-bound}左端是加权平均梯度平方范数，并非训练损失、验证损失或测试正确率。权重衰减、动量、自适应缩放、随机重排和裁剪需要额外处理，因此该式只用于第7节的原始SGD受控实验，不能直接代入QA日志。
 
 \section{实验方法}
 \subsection{实验目标与比较原则}
-真实QA实验分别考察训练目标的下降、验证集上的检查点选择以及测试集上的最终表现。三个环节回答的问题不同：训练曲线反映模型对训练样本的拟合，验证曲线用于确定训练轮数和检查点，测试指标评价锁定配置后的泛化表现。实验保留完整的训练、验证和测试记录，以便结合过程曲线与逐种子结果分析均值差异。
+实验依次记录训练目标、验证集选模和测试集表现。训练NLL用于观察模型对训练样本的拟合，验证NLL用于确定检查点，测试指标只在配置锁定后计算。训练、验证和测试记录均保留，用于结合过程曲线与逐种子结果解释均值差异。
 
-为减少非优化器因素的干扰，三种方法使用相同的模型、数据划分、输入模板、有效batch和训练轮数；每种方法设置相同数量的学习率候选，并仅根据验证NLL进行选择。正式训练采用相同的随机种子集合，best和last的统计口径在读取测试结果前确定，测试集不参与学习率扩展或检查点重选。由于AdamW与Muon实验早于SGD-W补充实验，三方法比较仍属于回顾性补充分析，而非完全盲测。
+三种方法共用模型、数据划分、输入模板、有效batch和训练轮数；每种方法设置相同数量的学习率候选，并只按验证NLL选择。正式训练采用相同的随机种子集合，best和last的统计口径在读取测试结果前确定，测试集不参与学习率扩展或检查点重选。AdamW与Muon实验早于SGD-W补充实验，因此三方法比较属于回顾性补充分析，并非完全盲测。
 
 \subsection{数据集、模型与任务形式}
 实验采用OpenBookQA官方数据划分，其中训练集4,957题、验证集500题、测试集500题\cite{mihaylov2018obqa}。主设定为闭卷四选一问答，输入仅包含问题与A--D选项，不提供fact1、检索文档或答案解释。该设置用于评价模型参数经微调后的答案排序能力，不涉及检索模块或外部知识库的贡献。
 
-实验模型为SmolLM2-135M base版本，采用全参数监督微调\cite{smollm2}。较小的模型规模便于在统一硬件和较短训练预算下完成多种子比较，所得结论主要适用于当前规模的微调场景。输入模板、答案拼接和分词审计的详细信息见附录\ref{app:implementation}。
+实验模型为SmolLM2-135M base版本，采用全参数监督微调\cite{smollm2}。较小的模型规模便于在统一硬件和较短训练预算下完成多种子比较，所得结论主要适用于该规模的微调场景。输入模板、答案拼接和分词审计的详细信息见附录\ref{app:implementation}。
 
 训练损失只在答案token上计算：
 \begin{equation}
@@ -475,9 +458,9 @@ SGD-W & 3 & 0.1 & 2 & 1.3800\\
 \end{tabular}
 \end{table*}
 
-AdamW和Muon均在各自最大候选学习率上取得最低验证NLL，SGD-W的最佳学习率则为中间候选0.1。这里的“最佳”仅表示当前离散网格中验证NLL最低，并不意味着连续学习率空间中的全局最优。尤其是AdamW和Muon的入选值位于网格上边界，更宽的网格仍可能改变选择结果。本文未在查看测试成绩后追加学习率或重新选择配置。
+AdamW和Muon均在各自最大候选学习率上取得最低验证NLL，SGD-W的最低值出现在中间候选0.1。表中的“最佳”仅指当前离散网格中的最低验证NLL。AdamW和Muon的入选值位于网格上边界，更宽的网格可能改变选择结果；测试成绩未用于追加学习率或重新选择配置。
 
-调参时，最佳轮次由验证NLL确定，正确率仅作为该轮次上的补充指标。统一的选择规则避免了在两个评价指标之间事后挑选更有利于某一方法的结果。
+选模只使用验证NLL，正确率仅作为最佳NLL所在轮次的补充指标。
 
 \subsection{训练拟合与验证反弹}
 图\ref{fig:loss}给出三种方法三个种子的平均训练与验证NLL曲线。左图的训练NLL按每个在线批次题数加权，右图是每轮结束后在完整验证集上的NLL。二者数据来源和统计口径不同，不应把在线训练NLL解释为每轮结束后重新计算的全训练集损失。
@@ -505,11 +488,11 @@ SGD-W & 1.4350 & 1.2359 & 1.3558 & 1.3586 & $+0.0028$ & 100\%\\
 \end{tabular}
 \end{table*}
 
-Muon和AdamW均能较快降低训练NLL。Muon第5轮平均训练NLL降至0.0020，表现出较强的经验风险拟合能力；SGD-W第5轮仍为1.2359，说明零动量隐藏矩阵更新在同一短预算下的拟合程度有限。训练拟合并不等同于泛化能力：当训练损失持续下降而验证NLL上升时，后续更新可能主要增强模型对训练样本的置信度，而未改善对未见题目的概率预测。
+Muon和AdamW均较快降低了训练NLL。Muon第5轮平均训练NLL为0.0020，SGD-W仍为1.2359；在相同短预算下，零动量隐藏矩阵更新对训练目标的拟合明显较慢。训练NLL下降只反映经验风险拟合：当验证NLL同时上升时，后续更新可能提高模型对训练样本的置信度，却未改善对未见题目的概率预测。
 
-验证NLL大多在第2轮前后达到最低，随后AdamW和Muon均出现明显上升。Muon的平均反弹幅度为1.8911，高于AdamW的1.0760，三个Muon种子的最佳轮次分别为2、1、2，说明验证集选模对最终结果具有重要影响。SGD-W的验证NLL变化较平缓，但整体数值较高，因此不能仅依据反弹幅度判断其泛化表现更好。
+验证NLL大多在第2轮前后达到最低，随后AdamW和Muon均明显上升。Muon的平均反弹幅度为1.8911，高于AdamW的1.0760；三个Muon种子的最佳轮次分别为2、1、2。SGD-W的验证NLL变化较平缓，但整体数值较高，较小反弹不能直接解释为更好的泛化。
 
-裁剪频率反映了实际训练与理想化更新之间的一项实现差异。AdamW、Muon和SGD-W分别有98.9\%、69.1\%和100\%的训练步在裁剪前超过全局范数阈值1.0。Muon的裁剪步占比较低，同时表现出较快的训练拟合，但本实验未单独关闭或调整裁剪，也未控制其他更新差异，因而不能据此推断两者之间存在因果关系。
+AdamW、Muon和SGD-W分别有98.9\%、69.1\%和100\%的训练步在裁剪前超过全局范数阈值1.0。Muon的裁剪步占比较低，同时训练NLL下降较快。实验没有单独关闭或调整裁剪，也未控制动量、近似NS和更新尺度等差异，因而该现象不能归因于裁剪频率本身。
 
 \subsection{最终测试结果}
 表\ref{tab:test}及图\ref{fig:test}给出按验证NLL选出的best检查点结果，同时保留last口径用于过程分析。
@@ -535,19 +518,19 @@ SGD-W＋辅助AdamW & $35.33\%\pm2.80$ & 1.3500 & $36.60\%\pm1.93$ & 1.3493\\
   \label{fig:test}
 \end{figure*}
 
-Muon平均best正确率为51.73\%，比AdamW高2.53个百分点，best NLL也更低，表明Muon在当前设置下具有平均经验优势。三个配对种子的正确率差分别为$+3.6$、$-0.6$和$+4.6$个百分点，其中种子29上AdamW表现更好，说明这一平均优势并非在所有种子上同时出现。由于正式种子仅有3个，均值差尚不足以支持统计显著性判断，本文因此将配对差作为结果解释的重要依据。
+Muon平均best正确率为51.73\%，比AdamW高2.53个百分点，best NLL也更低。三个配对种子的正确率差分别为$+3.6$、$-0.6$和$+4.6$个百分点，种子29上AdamW反而更高。正式种子只有3个，均值差不足以支持显著性判断，因此结果同时报告均值和配对差。
 
-SGD-W平均best正确率为35.33\%，比AdamW低13.87个百分点，比Muon低16.40个百分点。其验证NLL锁定的学习率为0.1；学习率0.01和1.0对应的验证NLL分别为1.3880和1.3877，均高于0.1时的1.3800。在当前模型、辅助参数设置和短训练预算下，将隐藏矩阵更新替换为零动量SGD后，性能未能达到另外两种方法的水平。该结果不涉及带动量SGD或经过更充分调参的SGD。
+SGD-W平均best正确率为35.33\%，比AdamW低13.87个百分点，比Muon低16.40个百分点。验证NLL锁定的学习率为0.1；学习率0.01和1.0对应的验证NLL分别为1.3880和1.3877，均高于0.1时的1.3800。在当前模型、辅助参数设置和训练预算下，零动量隐藏矩阵更新的测试表现低于另外两种方法。该结果不涉及带动量SGD或经过更充分调参的SGD。
 
 \subsection{best与last检查点的结果差异}
 SGD-W和Muon的last测试准确率均值均高于best，但检查点选择规则不因此改变。best在实验前即定义为验证NLL最低的检查点；若根据测试集结果改选last，测试集就会被用于模型选择，从而破坏其独立评价作用。
 
-Muon的last测试NLL为3.0575，明显高于best的1.1513，AdamW也呈现同方向的变化。继续训练可能保持或改善四个候选答案的相对排序，同时降低正确答案在完整词表分布中的绝对概率，或提高错误预测的置信度。现有汇总结果能够说明准确率与NLL出现分离，但逐题层面的具体机制仍需结合预测记录进一步分析。逐种子数值见附录表\ref{tab:seeds-full}。
+Muon的last测试NLL为3.0575，高于best的1.1513，AdamW也呈同方向变化。继续训练可能保持或改善四个候选答案的相对排序，同时降低正确答案在完整词表分布中的绝对概率，或提高错误预测的置信度。汇总结果显示出准确率与NLL的分离，逐题层面的原因仍需分析预测记录。逐种子数值见附录表\ref{tab:seeds-full}。
 
 \subsection{计算资源观察}
-AdamW、Muon和SGD-W的峰值PyTorch已分配显存分别约为2.686 GiB、2.308 GiB和1.891 GiB。该指标不等同于整卡实际占用，也未覆盖全部运行时开销。补充SGD-W训练与其他GPU任务共用设备，训练墙钟时间受到外部负载影响。因此，本文不对三种方法作速度排名，也不据此评价外部文献报告的大规模计算效率。
+AdamW、Muon和SGD-W的峰值PyTorch已分配显存分别约为2.686 GiB、2.308 GiB和1.891 GiB。该指标不等同于整卡实际占用，也未覆盖全部运行时开销。SGD-W训练与其他GPU任务共用设备，墙钟时间受外部负载影响，因此三种方法不作速度排名，也不据此评价外部文献的大规模计算效率。
 
-\section{理论结果与数值实验的对应}
+\section{理论结果的受控验证}
 \subsection{精确极方向的确定性受控核验}
 为核验引理\ref{lem:one-step}和定理\ref{thm:polar}，构造确定性二次目标
 \begin{equation}
@@ -560,7 +543,7 @@ F(W)=\frac12\norm{AW-B}_F^2,\qquad L=\norm{A}_2^2.
 \begin{equation}
 23.444664\leq56.083516.
 \end{equation}
-上界较松与定理的最坏情形性质相符，并不意味着数值核验失败，因为该定理提供的是一般保证，而非对特定二次轨迹的精确预测。第100步loss仍高于已知最优值，说明满足驻点上界与收敛到最优解是两个不同的问题。完整维度、初始loss、首步代入及末步数值见附录\ref{app:controlled-details}。
+理论上界是最坏情形保证，数值上可以较松。第100步loss仍高于已知最优值，表明驻点上界成立与收敛到最优解是两类不同结论。完整维度、初始loss、首步代入及末步数值见附录\ref{app:controlled-details}。
 
 \subsection{原始随机SGD上界的受控验证}
 式\eqref{eq:sgd-bound}要求随机梯度条件无偏且噪声矩可控，真实QA训练中的随机重排与裁剪不直接满足这些条件。为检验该理论结果，另行构造有限总体二次目标：$H=\operatorname{diag}(0.5,1,2,4)$，$x_0=(2,-1,1.5,-0.5)$，总体由八个线性扰动函数组成，使$L=4$、$\sigma^2=1$、$F_*=0$。每一步独立有放回抽取$b$个样本，既可精确递推期望二阶矩，也可生成独立随机轨迹。
@@ -579,7 +562,7 @@ F(W)=\frac12\norm{AW-B}_F^2,\qquad L=\norm{A}_2^2.
 \end{figure*}
 
 \subsection{理论假设与实验结果的对应关系}
-表\ref{tab:evidence-map}列出理论分析、受控实验与QA实验之间的联系和区别，并说明各类结果所支持的具体结论。
+表\ref{tab:evidence-map}列出三类证据所支持的结论及其边界。
 \begin{table*}[htbp]
 \centering
 \caption{理论对象、受控实验与真实QA实验的证据边界\\ Evidence boundaries among theoretical objects, controlled experiments, and QA experiments}
@@ -596,49 +579,39 @@ F(W)=\frac12\norm{AW-B}_F^2,\qquad L=\norm{A}_2^2.
 \end{tabularx}
 \end{table*}
 
-综合上述结果，在目标函数光滑、下有界且采用精确全梯度极分解方向的条件下，式\eqref{eq:polar-bound}与式\eqref{eq:polar-rate}成立；在条件无偏和统一噪声界下，原始SGD满足相应的加权平均界。QA实验则表明，在本文固定的模型、数据和训练预算下，Muon平均best测试正确率高于AdamW，SGD-W相对较低。上述结果尚不能证明含动量、NS近似、裁剪和辅助AdamW的实际Muon训练具有同一收敛率。验证NLL反弹也不构成对训练目标收敛理论的否定，训练NLL下降同样不能直接解释为泛化改善。
+三类证据对应不同的结论。目标函数光滑、下有界且采用精确全梯度极方向时，式\eqref{eq:polar-bound}与式\eqref{eq:polar-rate}成立；随机梯度条件无偏且噪声矩受控时，原始SGD满足加权平均界。QA实验只说明在固定模型、数据和训练预算下，Muon平均best测试正确率高于AdamW，SGD-W相对较低。含动量、NS近似、裁剪和辅助AdamW的实际Muon训练不具有已证明的同一收敛率；验证NLL反弹与训练NLL下降分别涉及泛化和经验风险，不能相互替代。
 
 \section{讨论}
-\subsection{Muon的平均优势与过程不稳定性}
-Muon的平均best正确率和best NLL均优于AdamW，说明矩阵方向变换、动量、形状缩放及辅助AdamW的组合在当前任务上可能带来收益。不过，种子29上的配对差为负，Muon验证NLL也在第2轮后快速上升。因此，当前结果主要体现为较高的平均拟合效率和较早出现的最佳检查点，而非随训练轮数增加持续扩大的优势。
+\subsection{Muon的平均表现与验证反弹}
+Muon的平均best正确率高于AdamW，best NLL低于AdamW，但种子29上的配对差为负，验证NLL也在第2轮后快速上升。实验结果体现的是较高的平均拟合效率和较早出现的最佳检查点，而不是随训练轮数增加持续扩大的优势。
 
-一种可能的解释是，Muon较快降低训练目标，使模型在5轮预算内更早进入过拟合阶段。该解释与第5轮训练NLL较低、最佳轮次较早和验证NLL反弹较大等现象一致，但仍属于基于曲线的推断。若需确认其因果关系，还应分别控制动量、NS近似、更新尺度、权重衰减和裁剪，并开展多种子消融实验。
+训练曲线支持“较早进入过拟合”的解释：Muon第5轮训练NLL更低，最佳轮次更早，验证NLL反弹也更大。该解释仍属于曲线推断。确认其因果关系需要分别控制动量、NS近似、更新尺度、权重衰减和裁剪，并开展多种子消融实验。
 
-\subsection{普通SGD-W较弱的可能原因}
-SGD-W在与Muon相同的辅助AdamW和训练预算下表现较弱。其隐藏矩阵更新既不使用历史动量，也不具有AdamW的逐坐标尺度归一化或Muon的矩阵方向变换。在短微调和较粗的学习率网格下，这些因素可能导致有效更新不足；第5轮训练NLL仍为1.2359，也与拟合不足的解释一致。
+\subsection{SGD-W基线较弱的原因}
+SGD-W与Muon使用相同的辅助AdamW和训练预算，但隐藏矩阵更新不含历史动量，也没有AdamW的逐坐标尺度归一化或Muon的矩阵方向变换。第5轮训练NLL仍为1.2359，与短预算下有效更新不足的解释一致。
 
-本实验尚未覆盖带动量SGD、Nesterov SGD、更长训练、更密集的学习率网格或逐层步长缩放，且SGD-W的裁剪步占比达到100\%，表明全局裁剪对实际更新具有较强影响。因此，结果仅说明本文定义的SGD-W基线在当前协议下表现较弱，尚不足以评价普通SGD在其他知识问答任务或一般深度学习场景中的表现。
+实验没有覆盖带动量SGD、Nesterov SGD、更长训练、更密集的学习率网格或逐层步长缩放；SGD-W的裁剪步占比达到100\%，全局裁剪对实际更新影响较大。因此，该结果只针对报告定义的SGD-W基线，不能外推为普通SGD在其他任务或训练预算下的表现。
 
-\subsection{理论、实现与泛化的分离}
-训练目标的驻点分析与验证集泛化关注不同对象。精确极方向在经验风险上满足平均梯度界，并不意味着未见数据上的NLL会单调下降；同样，验证NLL后期反弹也不与训练目标的收敛定理矛盾。
+\subsection{理论结果与QA实验的关系}
+定理研究训练目标的驻点，QA实验评价未见数据上的答案预测。精确极方向在经验风险上满足平均梯度界，并不对应验证NLL单调下降；验证NLL后期反弹也不反驳训练目标上的驻点结论。
 
-实现近似也需要单独分析。定理中的$D_t=\Polar(\nabla f(W_t))$与算法中的$s(m,n)Q_t$之间，存在批次噪声、动量替换、有限NS误差、形状缩放、权重衰减和全局裁剪等差异。只有逐项处理这些差异，才能判断理论结果的适用范围；单次QA实验既不足以证明定理直接适用，也不能用于否定一般优化理论。
+定理中的$D_t=\Polar(\nabla f(W_t))$与算法中的$s(m,n)Q_t$之间存在批次噪声、动量替换、有限NS误差、形状缩放、权重衰减和全局裁剪。QA实验能够报告这些实现共同作用下的经验结果，但不能代替逐项误差分析，也不能单独证明定理适用于实际训练。
 
-\subsection{研究局限}
-研究结果的外推受到以下因素限制。
-\begin{enumerate}
-  \item \textbf{任务与模型覆盖有限。}只使用一个135M模型和一个OpenBookQA数据集，不能外推到大模型预训练、其他知识任务或不同网络结构。
-  \item \textbf{统计证据有限。}只有三个正式种子，样本标准差和配对差范围不是置信区间，也不足以证明总体显著性。
-  \item \textbf{调参覆盖有限。}调参只使用种子0和2轮训练，AdamW与Muon的入选学习率位于网格上边界，更宽网格和更多调参种子可能改变比较。
-  \item \textbf{机制没有完全被隔离。}裁剪、动量、近似NS、形状缩放和辅助AdamW同时存在，现有对照不能把性能差异唯一归因于矩阵正交化。
-  \item \textbf{补充比较不是完全盲测。}AdamW与Muon结果先于SGD-W测试存在，因此三方法补充比较属于回顾性分析。
-  \item \textbf{效率证据不足。}训练时间受共享GPU负载影响，显存只记录PyTorch已分配峰值，不作速度或总体计算成本结论。
-  \item \textbf{数据重合不可完全排除。}无法证明预训练语料与OpenBookQA完全无重合，因此结果解释限于固定预训练模型上的QA微调。
-\end{enumerate}
+\subsection{局限与后续工作}
+任务与模型覆盖限于SmolLM2-135M和OpenBookQA，结论不能直接外推到大模型预训练、其他知识任务或不同网络结构。正式训练只有三个种子，调参只使用种子0和两轮训练；AdamW与Muon的入选学习率又位于网格上边界，样本标准差与配对差均不足以支持总体显著性判断。
 
-\subsection{后续研究方向}
-后续研究可优先扩大学习率网格并增加调参种子，在不查看新测试结果的前提下固定实验方案，以检查网格上边界对结论的影响。在此基础上，可增加动量SGD、无NS、不同NS步数、无裁剪和不同更新尺度等消融实验，并保持辅助参数设置一致。若多种子和多任务实验仍呈现稳定差异，再进一步分析矩阵正交化的独立作用。理论方面可研究动量与近似极方向的联合误差界，但需要明确噪声、光滑性和近似误差等常数的可获得性。
+机制识别也受到对照设计的限制。裁剪、动量、近似NS、形状缩放和辅助AdamW同时存在，性能差异不能唯一归因于矩阵正交化。SGD-W补充实验晚于另外两种方法，三方法比较属于回顾性分析。训练时间受共享GPU负载影响，显存仅记录PyTorch已分配峰值；预训练语料与OpenBookQA是否重合也无法完全排除。
 
-上述方向仍需进一步实验，本文不报告尚未执行的结果。现有基线、实验配置和复现材料可为后续扩展提供统一的研究起点。
+后续实验应先扩大学习率网格、增加调参种子，并在读取新测试结果前固定协议，以检验网格上边界的影响。随后可设置动量SGD、无NS、不同NS步数、无裁剪和不同更新尺度等消融，并保持辅助参数一致。理论方面则需要同时处理动量偏差、近似极方向误差和随机噪声，给出可估计的联合误差界。
 
 \section{结论}
-本文围绕Muon的矩阵更新机制，分析了几何解释、收敛性质及其在知识问答微调中的表现。谱范数与核范数的对偶关系给出了精确极方向的一阶最优性；在目标函数光滑和下有界等假设下，进一步得到平均核范数驻点界及$O(T^{-1/2})$速率。近似方向命题和条件无偏SGD加权界分别刻画了方向误差与随机噪声的影响，受控二次目标实验对相关公式进行了数值检查。上述理论结果均具有明确的假设和适用范围，不构成实际神经网络完整训练过程的收敛证明。
+理论部分由谱范数与核范数的对偶关系得到精确极方向的一阶最优性，并在目标光滑、下有界和全梯度精确方向的假设下证明平均核范数驻点界及$O(T^{-1/2})$速率。近似方向命题给出了方向误差的单步代价，条件无偏SGD结果描述了随机噪声下的加权平均界；受控二次目标实验检查了相应公式。
 
-在SmolLM2-135M和OpenBookQA上的5轮微调实验中，Muon平均best测试正确率为51.73\%，AdamW为49.20\%，SGD-W为35.33\%。Muon取得了较高的平均正确率，但并非每个种子都优于AdamW，其较快的训练拟合也伴随更明显的验证NLL反弹。总体而言，当前证据支持在限定实验条件下评价Muon的相对表现，尚不足以得出其普遍优于AdamW的结论。理论分析、实现近似和测试泛化仍需分别考察。
+在SmolLM2-135M和OpenBookQA的5轮微调中，Muon、AdamW和SGD-W的平均best测试正确率分别为51.73\%、49.20\%和35.33\%。Muon的平均值最高，但并非每个种子都优于AdamW，较快的训练拟合还伴随更明显的验证NLL反弹。因而，实验结论只对应报告采用的模型、数据、学习率网格和训练预算；理论结果也不直接覆盖含动量、裁剪、有限步NS和辅助AdamW的实际训练。
 
 \newpage
 \section*{数据与代码可用性}
-本文所使用的OpenBookQA数据划分、实验配置、逐步训练日志、逐题预测、独立核验脚本、论文源文件和结果图已整理于公开仓库：\url{https://github.com/commusim/muon-openbookqa-optimization}。模型权重和训练检查点不随仓库发布；完整重训所需的模型获取、环境版本与执行顺序见附录\ref{app:reproduction}及仓库复现说明。
+本报告使用的OpenBookQA数据划分、实验配置、逐步训练日志、逐题预测、独立核验脚本、论文源文件和结果图已整理于公开仓库：\url{https://github.com/commusim/muon-openbookqa-optimization}。模型权重和训练检查点不随仓库发布；完整重训所需的模型获取、环境版本与执行顺序见附录\ref{app:reproduction}及仓库复现说明。
 
 \begin{thebibliography}{99}
 \bibitem{jordan2024muon}
@@ -728,7 +701,7 @@ $VV^\top$是秩$r$的正交投影，其非零特征值均为1，故$\norm{P}_2=1
 \]
 这给出式\eqref{eq:polar-properties}的全部性质。对任意$\norm{D}_2\leq1$，由对偶范数定义有$\inner{G}{D}\leq\norm{G}_*$，而$P$达到等号，因此$P$是谱范数单位球上的线性最大化方向。
 
-若$G=0$，任意方向的一阶内积均为0。本文定义$\Polar(0)=0$，从而避免无意义的方向选择；此时单步不等式中的下降项和秩项均为0，与光滑性上界相容。
+若$G=0$，任意方向的一阶内积均为0。约定$\Polar(0)=0$，从而避免无意义的方向选择；此时单步不等式中的下降项和秩项均为0，与光滑性上界相容。
 
 \subsection{条件无偏随机SGD加权界的完整推导}
 \label{app:sgd-proof}
@@ -795,7 +768,7 @@ F(W_0)=96.60177116708599,\qquad F_*=40.634849821635406.
 \leq\frac{F(W_0)-F_*}{\eta T}+\frac{Lr\eta}{2}
 =56.08351598310308,
 \]
-实际左侧为23.444663659523837。第100步实际loss为73.20992461168912，仍大于$F_*=40.634849821635406$。这些数值同时说明两点：上界在该轨迹上确实成立；上界成立本身不足以证明达到最优或获得紧收敛预测。
+实际左侧为23.444663659523837。第100步实际loss为73.20992461168912，仍大于$F_*=40.634849821635406$。该轨迹满足驻点上界，但上界成立不等于达到最优，也不保证给出紧的收敛预测。
 
 \subsection{真实QA训练与定理假设的差距}
 \label{app:assumption-gap}
@@ -817,7 +790,7 @@ F(W_0)=96.60177116708599,\qquad F_*=40.634849821635406.
 \end{tabularx}
 \end{table*}
 
-因此，本文未将名义学习率、批loss或验证NLL直接代入定理右侧，据此判断真实训练是否满足上界。若要对真实训练进行类似验证，需要获得可认证的光滑常数、全训练风险的初始间隙、全梯度驻点度量，以及与实际算法一致的噪声和近似误差界；目前这些量尚未全部获得。
+名义学习率、批loss和验证NLL均不对应定理右端的量，因而没有据此检验真实训练是否满足上界。完成这种检验需要可认证的光滑常数、全训练风险的初始间隙、全梯度驻点度量，以及与实际算法一致的噪声和近似误差界；这些量目前尚未全部获得。
 
 \clearpage
 \section{实现细节}
@@ -904,7 +877,7 @@ SGD-W & 1.0 & 1.4226 & 1.3877 & 2 & 1.3877 & 25.0\%\\
 \end{tabular}
 \end{table*}
 
-AdamW和Muon的小学习率候选在两轮内改善有限，而各自最大候选获得明显更低验证NLL。这个现象提示网格可能尚未覆盖拐点，但也可能只是两轮调参与五轮正式训练之间的动态差异。本文不把调参曲线外推为连续学习率响应，也不根据最终测试表现反向补网格。
+AdamW和Muon的小学习率候选在两轮内改善有限，最大候选则得到明显更低的验证NLL。现有数据无法区分“网格尚未覆盖拐点”和“两轮调参与五轮正式训练动态不同”两种解释，因此调参曲线不外推为连续学习率响应，也不根据测试表现反向补充网格。
 
 \subsection{九组正式训练的逐种子验证诊断}
 \begin{table*}[!t]
@@ -956,13 +929,13 @@ SGD-W & 43 & 3 & 32.60\% & 1.3572 & 35.80\% & 1.3501\\
 \bottomrule
 \end{tabular}
 \end{table*}
-按相同种子配对，Muon相对AdamW的best正确率差分别为$52.8-49.2=+3.6$、$49.8-50.4=-0.6$和$52.6-48.0=+4.6$个百分点。该表同时保留last结果，防止只呈现有利于best均值的筛选视图。
+按相同种子配对，Muon相对AdamW的best正确率差分别为$52.8-49.2=+3.6$、$49.8-50.4=-0.6$和$52.6-48.0=+4.6$个百分点。表中同时列出last结果，用于展示检查点选择对测试指标的影响。
 
 \clearpage
 \section{复现材料与核验流程}
 \label{app:reproduction}
 \subsection{代码包内容}
-配套代码包保留了AdamW/Muon原实验、SGD-W补充实验、受控理论实验、原始配置、逐步日志和逐题预测，同时归档论文源码、结果图和独立核验脚本。ZIP内部附136项SHA256记录。代码包可在原工作区以外的目录解压，核验脚本根据相对目录定位数据，不依赖本机绝对路径。实验代码与结果归档保持不变，论文LaTeX源文件与PDF随公开仓库提供，论文编排不影响训练记录、测试成绩或实验代码。
+配套代码包保留了AdamW/Muon原实验、SGD-W补充实验、受控理论实验、原始配置、逐步日志和逐题预测，并附136项SHA256记录。代码包可在原工作区以外的目录解压，核验脚本按相对目录定位数据。公开仓库另提供论文LaTeX源文件、PDF、结果图和独立核验脚本。
 
 主要核验脚本分别用于测试结果核验、训练过程数据核验、SGD受控验证和报告交付检查。测试结果脚本检查测试ID与逐题指标；训练过程脚本只读取训练和验证日志，重算调参与逐轮汇总；理论脚本在CPU上运行，不调用GPU，也不修改正式模型。
 
@@ -985,11 +958,30 @@ SGD-W & 43 & 3 & 32.60\% & 1.3572 & 35.80\% & 1.3501\\
   \item 在补充项目中运行SGD-W控制器；其协议在测试前固定，随后生成三方法曲线与汇总。
   \item 分别运行测试结果核验脚本和扩充报告数据核验脚本。前者检查测试ID和逐题指标，后者只读取训练/验证日志。
   \item 运行CPU受控理论实验，复现17个SGD配置、精确期望递推与4,096条独立轨迹；另行检查精确极方向100步上界。理论实验与真实QA训练不得互相替代。
-  \item 使用XeLaTeX编译本文，重新渲染PDF并检查表格、算法、图和附录交叉引用。
+  \item 使用XeLaTeX编译报告，重新渲染PDF并检查表格、算法、图和附录交叉引用。
 \end{enumerate}
 
 \subsection{公开代码入口与复现边界}
-公开复现材料包括可移植代码包、SHA256清单和本文LaTeX源文件。教师与读者可通过公开仓库获取实验代码、原始日志、逐题预测、结果图、论文源码与PDF，无需依赖本机路径。模型权重和训练检查点不随仓库发布，重新训练时需按照说明另行下载。
+公开复现材料包括可移植代码包、SHA256清单和报告LaTeX源文件。教师与读者可通过公开仓库获取实验代码、原始日志、逐题预测、结果图、论文源码与PDF，无需依赖本机路径。模型权重和训练检查点不随仓库发布，重新训练时需按照说明另行下载。
+\begin{table*}[!t]
+\centering
+\caption{公开仓库中的复现材料及其用途\\ Reproducibility materials and their roles in the public repository}
+\label{tab:repo-map}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.0cm}}
+\toprule
+路径 & 内容 & 用途\\
+\midrule
+\texttt{README.md}、\texttt{2026\_12\_复现说明.md} & 实验入口、环境要求和执行顺序 & 首次复现时阅读\\
+\texttt{verify.py} & 离线核验总入口 & 汇总执行已有结果检查，不重训正式模型\\
+\texttt{2026\_10\_Muon知识QA优化大作业/} & AdamW与Muon原实验、配置、日志和预测 & 复核主实验\\
+\texttt{2026\_11\_优化补充实验/} & SGD-W补充实验及受控理论实验 & 复核补充对照与理论数值\\
+\texttt{report/} & LaTeX源文件、PDF、结果图和框架图 & 重建课程报告\\
+\texttt{scripts/} & 报告、隐私和文件清单检查脚本 & 发布前核验\\
+\texttt{2026\_12\_文件SHA256.json} & 公开快照文件哈希 & 检查跨目录复制后的完整性\\
+\bottomrule
+\end{tabularx}
+\end{table*}
 
 \noindent\textbf{公开代码链接：}\url{https://github.com/commusim/muon-openbookqa-optimization}
 
